@@ -22,9 +22,8 @@
 		"**/.DS_Store": true,
 		"**/Thumbs.db": true,
 		"**/node_modules": true,
+		"**/dist": true,
 	},
-    "deno.enable": true,
-	"deno.lint": true,
 	"files.eol": "\n",
 	"window.title": "🦕KD_CLIENTS",
 	"workbench.colorCustomizations": {

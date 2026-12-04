@@ -1,10 +1,10 @@
-import { Guard } from "@core/Guard.ts";
-import { Utils } from "@core/Utils.ts";
-import { GitHubHttpStatusCodes } from "@core/Enums.ts";
-import { GitHubClient } from "@gh-clients/GitHubClient.ts";
-import { AuthError } from "@gh-errors/AuthError.ts";
-import { TagError } from "@gh-errors/TagError.ts";
-import type { TagModel } from "@gh-rest-models/TagModel.ts";
+import { Guard } from "../core/Guard.ts";
+import { Utils } from "../core/Utils.ts";
+import { GitHubHttpStatusCodes } from "../core/Enums.ts";
+import { GitHubClient } from "./GitHubClient.ts";
+import { AuthError } from "./Errors/AuthError.ts";
+import { TagError } from "./Errors/TagError.ts";
+import type { TagModel } from "../core/Models/TagModel.ts";
 
 /**
  * Provides a client for interacting with GitHub GIT tags.
@@ -174,6 +174,6 @@ export class TagClient extends GitHubClient {
 
 		const response: Response = await this.requestGET(url);
 
-		return [<TagModel[]> await this.getResponseData(response), response];
+		return [(await this.getResponseData(response)) as TagModel[], response];
 	}
 }

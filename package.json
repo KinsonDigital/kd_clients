@@ -1,0 +1,44 @@
+{
+    "name": "@kinsondigital/kd-clients",
+    "version": "1.0.0-preview.16",
+    "type": "module",
+    "license": "MIT",
+    "engines": {
+        "node": ">=26.14.0"
+    },
+    "packageManager": "pnpm@12.9.1",
+    "scripts": {
+        "check": "tsc --noEmit",
+        "build": "tsc -p tsconfig.build.json",
+        "test": "node --test \"tests/*Tests.ts\"",
+        "lint": "eslint .",
+        "format": "prettier --write .",
+        "format-check": "prettier --check .",
+        "check-all": "pnpm run check && pnpm run lint && pnpm run format-check",
+        "create-pr": "DENO_NO_PACKAGE_JSON=1 deno run -A jsr:@kinsondigital/sprocket@3.0.0 run-job ./dev-tools/sprocket-config.ts --job-name Create-PR",
+        "prep-prev-release": "DENO_NO_PACKAGE_JSON=1 deno run -A jsr:@kinsondigital/sprocket@3.0.0 run-job ./dev-tools/sprocket-config.ts --job-name Prep-Prev-Release"
+    },
+    "exports": {
+        ".": "./dist/mod.js",
+        "./packaging": "./dist/PackageClients/mod.js",
+        "./social": "./dist/OtherClients/mod.js",
+        "./github": "./dist/GitHubClients/mod.js",
+        "./core": "./dist/core/mod.js",
+        "./github/errors": "./dist/GitHubClients/Errors/mod.js",
+        "./github/models": "./dist/core/Models/mod.js"
+    },
+    "files": [
+        "dist"
+    ],
+    "dependencies": {
+        "@nexterias/twitter-api-fetch": "npm:@jsr/nexterias__twitter-api-fetch@^3.0.1"
+    },
+    "devDependencies": {
+        "@cliffy/prompt": "jsr:1.3.1",
+        "@types/node": "^24",
+        "eslint": "^9",
+        "prettier": "^3",
+        "typescript": "^5.9",
+        "typescript-eslint": "^8"
+    }
+}

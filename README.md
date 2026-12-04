@@ -30,7 +30,7 @@ The client functions are more pragmatic and follow a more natural way of dealing
 
 Uuuhh..why?
 
-Over time, I have been building various scripts, tools, and infrastructure using the deno platform, for all of the repositories in the KinsonDigital organization.  As my infrastructure, scripts, and tools grew, I kept needing to access various APIs.  I also did not want to reinvent the wheel every time, or have to copy and paste the HTTP client code every time I needed to talk to a public API.  So I finally decided to "package" all of the HTTP client code to use it everywhere, as well as make it available for the public to use.  This is the more responsible thing to do.  😉
+Over time, I have been building various scripts, tools, and infrastructure using the Node.js platform, for all of the repositories in the KinsonDigital organization.  As my infrastructure, scripts, and tools grew, I kept needing to access various APIs.  I also did not want to reinvent the wheel every time, or have to copy and paste the HTTP client code every time I needed to talk to a public API.  So I finally decided to "package" all of the HTTP client code to use it everywhere, as well as make it available for the public to use.  This is the more responsible thing to do.  😉
 
 <br/>
 

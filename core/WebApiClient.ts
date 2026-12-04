@@ -1,4 +1,4 @@
-import { Guard } from "@core/Guard.ts";
+import { Guard } from "./Guard.ts";
 
 /**
  * Provides a base class for HTTP clients.
@@ -59,7 +59,7 @@ export abstract class WebApiClient {
 		const response = await fetch(url, {
 			method: "POST",
 			headers: this.headers,
-			body: requestBody,
+			body: requestBody as BodyInit,
 		});
 
 		this.totalRequestsRunning -= 1;
@@ -161,9 +161,9 @@ export abstract class WebApiClient {
 	 * Clears all of the HTTP headers.
 	 */
 	public clearHeaders(): void {
-		for (const headerName of this.headers.keys()) {
+		this.headers.forEach((_, headerName) => {
 			this.headers.delete(headerName);
-		}
+		});
 	}
 
 	/**

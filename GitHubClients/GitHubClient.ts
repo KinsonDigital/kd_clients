@@ -1,22 +1,22 @@
-import { GitError } from "@gh-errors/GitError.ts";
-import { IssueError } from "@gh-errors/IssueError.ts";
-import { LabelError } from "@gh-errors/LabelError.ts";
-import { MilestoneError } from "@gh-errors/MilestoneError.ts";
-import { OrganizationError } from "@gh-errors/OrganizationError.ts";
-import { ProjectError } from "@gh-errors/ProjectError.ts";
-import { PullRequestError } from "@gh-errors/PullRequestError.ts";
-import { ReleaseError } from "@gh-errors/ReleaseError.ts";
-import { RepoError } from "@gh-errors/RepoError.ts";
-import { TagError } from "@gh-errors/TagError.ts";
-import { UsersError } from "@gh-errors/UsersError.ts";
-import { WorkflowError } from "@gh-errors/WorkflowError.ts";
-import { Utils } from "@core/Utils.ts";
-import { AuthError } from "@gh-errors/AuthError.ts";
-import { LinkHeaderParser } from "@core/LinkHeaderParser.ts";
-import { WebApiClient } from "@core/WebApiClient.ts";
-import { Guard } from "@core/Guard.ts";
-import { sleep } from "@core/Sleep.ts";
-import type { GetDataFunc } from "@core/Types.ts";
+import { GitError } from "./Errors/GitError.ts";
+import { IssueError } from "./Errors/IssueError.ts";
+import { LabelError } from "./Errors/LabelError.ts";
+import { MilestoneError } from "./Errors/MilestoneError.ts";
+import { OrganizationError } from "./Errors/OrganizationError.ts";
+import { ProjectError } from "./Errors/ProjectError.ts";
+import { PullRequestError } from "./Errors/PullRequestError.ts";
+import { ReleaseError } from "./Errors/ReleaseError.ts";
+import { RepoError } from "./Errors/RepoError.ts";
+import { TagError } from "./Errors/TagError.ts";
+import { UsersError } from "./Errors/UsersError.ts";
+import { WorkflowError } from "./Errors/WorkflowError.ts";
+import { Utils } from "../core/Utils.ts";
+import { AuthError } from "./Errors/AuthError.ts";
+import { LinkHeaderParser } from "../core/LinkHeaderParser.ts";
+import { WebApiClient } from "../core/WebApiClient.ts";
+import { Guard } from "../core/Guard.ts";
+import { sleep } from "../core/Sleep.ts";
+import type { GetDataFunc } from "../core/Types.ts";
 
 /**
  * Provides a base class for HTTP clients.
@@ -101,11 +101,7 @@ export abstract class GitHubClient extends WebApiClient {
 	 * @param qtyPerPage The quantity of items to get per page.
 	 * @returns All of the data from the given {@link page}.
 	 */
-	protected async getAllData<T>(
-		getData: GetDataFunc<T>,
-		page = 1,
-		qtyPerPage = 100,
-	): Promise<T[]> {
+	protected async getAllData<T>(getData: GetDataFunc<T>, page = 1, qtyPerPage = 100): Promise<T[]> {
 		const allData: T[] = [];
 
 		page = page < 1 ? 1 : page;
@@ -119,7 +115,7 @@ export abstract class GitHubClient extends WebApiClient {
 			allData.push(...dataItems);
 
 			const linkHeader = this.headerParser.toLinkHeader(response);
-			const totalPagesLeft = linkHeader === null ? 1 : linkHeader?.totalPages ?? 0;
+			const totalPagesLeft = linkHeader === null ? 1 : (linkHeader?.totalPages ?? 0);
 
 			if (totalPagesLeft > 0) {
 				const dataRequests: Promise<[T[], Response]>[] = [];
@@ -399,7 +395,10 @@ export abstract class GitHubClient extends WebApiClient {
 
 		// If any of the header values are null, rate limits cannot be processed
 		if (
-			rateLimit === null || rateRemaining === null || rateResetEpochSeconds === null || rateResource === null ||
+			rateLimit === null ||
+			rateRemaining === null ||
+			rateResetEpochSeconds === null ||
+			rateResource === null ||
 			rateUsed === null
 		) {
 			return;
@@ -413,7 +412,7 @@ export abstract class GitHubClient extends WebApiClient {
 			await sleep(this.primaryLimitAccumulatorMs);
 
 			// Next time, wait for an additional 20%
-			this.primaryLimitAccumulatorMs += this.primaryLimitAccumulatorMs * 0.20;
+			this.primaryLimitAccumulatorMs += this.primaryLimitAccumulatorMs * 0.2;
 		}
 	}
 
@@ -430,7 +429,10 @@ export abstract class GitHubClient extends WebApiClient {
 
 		// If any of the header values are null, rate limits cannot be shown
 		if (
-			rateLimit === null || rateRemaining === null || rateResetEpochSeconds === null || rateResource === null ||
+			rateLimit === null ||
+			rateRemaining === null ||
+			rateResetEpochSeconds === null ||
+			rateResource === null ||
 			rateUsed === null
 		) {
 			return;
@@ -438,7 +440,8 @@ export abstract class GitHubClient extends WebApiClient {
 
 		const resetSec = Math.abs(parseInt(rateResetEpochSeconds) - Math.floor(Date.now() / 1000)).toFixed(1);
 
-		const warning = "%cGitHub Rate Limit Reached!" +
+		const warning =
+			"GitHub Rate Limit Reached!" +
 			`\nWaiting for ${this.primaryLimitAccumulatorMs / 1000} seconds before continuing.` +
 			"\nMore info: https://docs.github.com/en/rest/using-the-rest-api/rate-limits-for-the-rest-api?apiVersion=2022-11-28" +
 			"\n\thttps://docs.github.com/en/rest/using-the-rest-api/best-practices-for-using-the-rest-api?apiVersion=2022-11-28" +
@@ -448,7 +451,7 @@ export abstract class GitHubClient extends WebApiClient {
 			`\nResource: ${rateResource}` +
 			`\nUsed: ${rateUsed}`;
 
-		console.warn(`%c${warning}`, "color: yellow");
+		console.warn(warning);
 	}
 
 	/**
@@ -498,10 +501,20 @@ export abstract class GitHubClient extends WebApiClient {
 		| TagError
 		| UsersError
 		| WorkflowError {
-		return error instanceof AuthError || error instanceof GitError || error instanceof IssueError ||
-			error instanceof LabelError || error instanceof MilestoneError || error instanceof OrganizationError ||
-			error instanceof ProjectError || error instanceof PullRequestError || error instanceof ReleaseError ||
-			error instanceof RepoError || error instanceof TagError || error instanceof UsersError ||
-			error instanceof WorkflowError;
+		return (
+			error instanceof AuthError ||
+			error instanceof GitError ||
+			error instanceof IssueError ||
+			error instanceof LabelError ||
+			error instanceof MilestoneError ||
+			error instanceof OrganizationError ||
+			error instanceof ProjectError ||
+			error instanceof PullRequestError ||
+			error instanceof ReleaseError ||
+			error instanceof RepoError ||
+			error instanceof TagError ||
+			error instanceof UsersError ||
+			error instanceof WorkflowError
+		);
 	}
 }

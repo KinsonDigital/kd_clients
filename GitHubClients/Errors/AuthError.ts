@@ -7,9 +7,8 @@ export class AuthError extends Error {
 	 * @param message The message of the error.
 	 */
 	constructor(message?: string) {
-		const errorMessage = message === undefined
-			? "Authentication error occurred. Please check the GitHub token used and try again."
-			: message;
+		const errorMessage =
+			message === undefined ? "Authentication error occurred. Please check the GitHub token used and try again." : message;
 
 		super(errorMessage);
 		this.name = "AuthError";

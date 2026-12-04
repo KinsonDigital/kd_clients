@@ -1,5 +1,5 @@
-import type { IssueModel } from "@gh-rest-models/IssueModel.ts";
-import type { PullRequestModel } from "@gh-rest-models/PullRequestModel.ts";
+import type { IssueModel } from "./Models/IssueModel.ts";
+import type { PullRequestModel } from "./Models/PullRequestModel.ts";
 
 /**
  * Represents a GitHub issue or pull request.
@@ -50,17 +50,17 @@ export type TransformType =
 	 */
 	| "TrimStart"
 	| /**
-	 * Trims new line characters from the start.
-	 */ "TrimEnd"
+	   * Trims new line characters from the start.
+	   */ "TrimEnd"
 	| /**
-	 * Removes the leading and trailing white space and line terminator characters from a string.
-	 */ "TrimBoth"
+	   * Removes the leading and trailing white space and line terminator characters from a string.
+	   */ "TrimBoth"
 	| /**
-	 * Converts the value to all uppercase.
-	 */ "UpperCase"
+	   * Converts the value to all uppercase.
+	   */ "UpperCase"
 	| /**
-	 * Converts the value to all lowercase.
-	 */ "LowerCase"
+	   * Converts the value to all lowercase.
+	   */ "LowerCase"
 	| /**
-	 * No transformation will be performed.
-	 */ "None";
+	   * No transformation will be performed.
+	   */ "None";

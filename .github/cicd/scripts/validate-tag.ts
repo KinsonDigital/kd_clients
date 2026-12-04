@@ -1,7 +1,7 @@
-import { TagClient } from "@gh-clients/TagClient.ts";
-import { Utils } from "@core/Utils.ts";
-import getEnvVar from "@cicd/core/GetEnvVar.ts";
-import { validateOrgExists, validateRepoExists } from "@cicd/core/Validators.ts";
+import { TagClient } from "../../../GitHubClients/TagClient.ts";
+import { Utils } from "../../../core/Utils.ts";
+import getEnvVar from "../core/GetEnvVar.ts";
+import { validateOrgExists, validateRepoExists } from "../core/Validators.ts";
 
 const scriptFileName = new URL(import.meta.url).pathname.split("/").pop();
 
@@ -19,5 +19,5 @@ const tagClient: TagClient = new TagClient(ownerName, repoName, token);
 if (await tagClient.exists(version)) {
 	const errorMsg = `The tag '${version}' already exists.`;
 	Utils.printError(errorMsg);
-	Deno.exit(1);
+	process.exit(1);
 }

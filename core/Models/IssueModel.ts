@@ -1,7 +1,7 @@
-import type { State } from "@core/Types.ts";
-import type { LabelModel } from "@gh-rest-models/LabelModel.ts";
-import type { MilestoneModel } from "@gh-rest-models/MilestoneModel.ts";
-import type { UserModel } from "@gh-rest-models/UserModel.ts";
+import type { State } from "../Types.ts";
+import type { LabelModel } from "./LabelModel.ts";
+import type { MilestoneModel } from "./MilestoneModel.ts";
+import type { UserModel } from "./UserModel.ts";
 
 /**
  * Represents a GitHub issue.

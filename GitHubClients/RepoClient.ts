@@ -1,17 +1,17 @@
-import { isAbsolute } from "@std/path";
-import { decodeBase64, encodeBase64 } from "@std/encoding/base64";
-import { GitHubHttpStatusCodes } from "@core/Enums.ts";
-import { GitHubClient } from "@gh-clients/GitHubClient.ts";
-import { Guard } from "@core/Guard.ts";
-import { Utils } from "@core/Utils.ts";
-import { AuthError } from "@gh-errors/AuthError.ts";
-import { RepoError } from "@gh-errors/RepoError.ts";
-import type { FileContentModel } from "@gh-rest-models/FileContentModel.ts";
-import type { RepoModel } from "@gh-rest-models/RepoModel.ts";
-import type { GitHubVarModel } from "@gh-rest-models/GitHubVarModel.ts";
-import type { GitHubVariablesModel } from "@gh-rest-models/GitHubVariablesModel.ts";
-import type { VariableOptions } from "@gh-clients/VariableOptions.ts";
-import type { TransformType } from "@core/Types.ts";
+import { isAbsolute } from "path/posix";
+import { Buffer } from "buffer";
+import { GitHubHttpStatusCodes } from "../core/Enums.ts";
+import { GitHubClient } from "./GitHubClient.ts";
+import { Guard } from "../core/Guard.ts";
+import { Utils } from "../core/Utils.ts";
+import { AuthError } from "./Errors/AuthError.ts";
+import { RepoError } from "./Errors/RepoError.ts";
+import type { FileContentModel } from "../core/Models/FileContentModel.ts";
+import type { RepoModel } from "../core/Models/RepoModel.ts";
+import type { GitHubVarModel } from "../core/Models/GitHubVarModel.ts";
+import type { GitHubVariablesModel } from "../core/Models/GitHubVariablesModel.ts";
+import type { VariableOptions } from "./VariableOptions.ts";
+import type { TransformType } from "../core/Types.ts";
 
 /**
  * Provides a client for interacting with GitHub repositories.
@@ -60,7 +60,8 @@ export class RepoClient extends GitHubClient {
 		const foundRepo: RepoModel | undefined = foundRepos.find((repo) => repo.name.trim() === this.repoName.trim());
 
 		if (foundRepo === undefined) {
-			const errorMsg = `The repository '${this.repoName}' was not found.` +
+			const errorMsg =
+				`The repository '${this.repoName}' was not found.` +
 				"\nThe repository name is case sensitive.  Make sure to check the name and try again.";
 			throw new RepoError(errorMsg);
 		}
@@ -123,10 +124,7 @@ export class RepoClient extends GitHubClient {
 				throw new AuthError();
 			case GitHubHttpStatusCodes.MovedPermanently:
 			case GitHubHttpStatusCodes.Forbidden: {
-				const errorMsg = this.buildErrorMsg(
-					`There was a problem checking if the repository exists.`,
-					response,
-				);
+				const errorMsg = this.buildErrorMsg(`There was a problem checking if the repository exists.`, response);
 
 				throw new RepoError(errorMsg);
 			}
@@ -153,10 +151,8 @@ export class RepoClient extends GitHubClient {
 
 		const fileContentModel = await this.getFileContentInternal(ref, relativeFilePath);
 
-		const decodedContent = decodeBase64(fileContentModel.content);
-
 		// Return the file content after it has been decoded from base64
-		const decodedFileContent = new TextDecoder().decode(decodedContent);
+		const decodedFileContent = Buffer.from(fileContentModel.content, "base64").toString("utf8");
 
 		return decodedFileContent;
 	}
@@ -328,8 +324,7 @@ export class RepoClient extends GitHubClient {
 			throw new AuthError();
 		} else if (response.status !== GitHubHttpStatusCodes.NoContent) {
 			const errorMsg = this.buildErrorMsg(
-				`An error occurred when updating the variable '${variableName}'` +
-					` for the repository '${this.repoName}'.`,
+				`An error occurred when updating the variable '${variableName}'` + ` for the repository '${this.repoName}'.`,
 				response,
 			);
 
@@ -373,7 +368,7 @@ export class RepoClient extends GitHubClient {
 
 		const body = {
 			message: commitMessage,
-			content: encodeBase64(fileContent),
+			content: Buffer.from(fileContent).toString("base64"),
 			branch: branchName,
 		};
 		const url = `${this.baseUrl}/repos/${this.ownerName}/${this.repoName}/contents/${relativeFilePath}`;
@@ -431,7 +426,7 @@ export class RepoClient extends GitHubClient {
 			throw new RepoError(errorMsg);
 		}
 
-		if (!await this.fileExists(branchName, relativeFilePath)) {
+		if (!(await this.fileExists(branchName, relativeFilePath))) {
 			const errorMsg = `The file '${relativeFilePath}' does not exist in the repository '${this.repoName}'.`;
 			throw new RepoError(errorMsg);
 		}
@@ -440,7 +435,7 @@ export class RepoClient extends GitHubClient {
 
 		const body = {
 			message: commitMessage,
-			content: encodeBase64(fileContent),
+			content: Buffer.from(fileContent).toString("base64"),
 			branch: branchName,
 			sha: fileContentModel.sha,
 		};
@@ -473,10 +468,7 @@ export class RepoClient extends GitHubClient {
 	 * 2. An {@link AuthError} if there was a problem with the authentication.
 	 * 3. The {@link RepoError} if the file does not exist or a problem getting the file content.
 	 */
-	private async getFileContentInternal(
-		ref: string,
-		relativeFilePath: string,
-	): Promise<FileContentModel> {
+	private async getFileContentInternal(ref: string, relativeFilePath: string): Promise<FileContentModel> {
 		const funcName = "getFileContentResult";
 		Guard.isNothing(ref, funcName, "branchName");
 		Guard.isNothing(relativeFilePath, funcName, "relativeFilePath");
@@ -510,7 +502,7 @@ export class RepoClient extends GitHubClient {
 			}
 		}
 
-		const responseData = <FileContentModel> await this.getResponseData(response);
+		const responseData = (await this.getResponseData(response)) as FileContentModel;
 
 		return responseData;
 	}
@@ -535,6 +527,6 @@ export class RepoClient extends GitHubClient {
 
 		const response: Response = await this.requestGET(url);
 
-		return [<RepoModel[]> await this.getResponseData(response), response];
+		return [(await this.getResponseData(response)) as RepoModel[], response];
 	}
 }

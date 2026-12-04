@@ -1,10 +1,10 @@
-import { Guard } from "@core/Guard.ts";
-import { basename, extname } from "@std/path";
-import type { ReleaseType } from "@core/Enums.ts";
-import type { IssueModel } from "@gh-rest-models/IssueModel.ts";
-import type { PullRequestModel } from "@gh-rest-models/PullRequestModel.ts";
-import type { GraphQlRequestResponseModel } from "@gh-ql-models/GraphQlRequestResponseModel.ts";
-import type { ErrorModel } from "@gh-ql-models/ErrorModel.ts";
+import { Guard } from "./Guard.ts";
+import { basename, extname } from "path/posix";
+import type { ReleaseType } from "./Enums.ts";
+import type { IssueModel } from "./Models/IssueModel.ts";
+import type { PullRequestModel } from "./Models/PullRequestModel.ts";
+import type { GraphQlRequestResponseModel } from "./Models/GraphQlModels/GraphQlRequestResponseModel.ts";
+import type { ErrorModel } from "./Models/GraphQlModels/ErrorModel.ts";
 
 /**
  * Provides utility functions.
@@ -18,9 +18,7 @@ export class Utils {
 	 * @param value The value to check.
 	 * @returns True if the value is null, undefined, or empty, otherwise false.
 	 */
-	public static isNothing<T>(
-		value: unknown,
-	): value is undefined | null | "" | number | T[] | (() => T) {
+	public static isNothing<T>(value: unknown): value is undefined | null | "" | number | T[] | (() => T) {
 		if (value === undefined || value === null) {
 			return true;
 		}
@@ -73,9 +71,12 @@ export class Utils {
 		// Only use the first character for a separator
 		separator = separator.length === 1 ? separator : separator[0];
 
-		return value.indexOf(separator) === -1 ? [value] : value.split(separator)
-			.map((v) => v.trim())
-			.filter((i) => !Utils.isNothing(i));
+		return value.indexOf(separator) === -1
+			? [value]
+			: value
+					.split(separator)
+					.map((v) => v.trim())
+					.filter((i) => !Utils.isNothing(i));
 	}
 
 	/**

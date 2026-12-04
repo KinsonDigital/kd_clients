@@ -1,16 +1,16 @@
-import { GraphQlClient } from "@gh-clients/GraphQlClient.ts";
-import { createGetBranchesQuery } from "@core/GraphQl/Queries/GetBranchesQuery.ts";
-import { Guard } from "@core/Guard.ts";
-import { Utils } from "@core/Utils.ts";
-import { RepoClient } from "@gh-clients/RepoClient.ts";
-import { getCreateBranchMutation } from "@core/GraphQl/Mutations/CreateBranchMutation.ts";
-import { addCommitMutation } from "@core/GraphQl/Mutations/AddCommitMutation.ts";
-import { AuthError } from "@gh-errors/AuthError.ts";
-import { GitError } from "@gh-errors/GitError.ts";
-import type { PageInfoModel } from "@gh-ql-models/PageInfoModel.ts";
-import type { GitBranchModel } from "@gh-ql-models/GitBranchModel.ts";
-import type { RawRefsGetBranchModel } from "@gh-ql-models/RawModels/RawRefsGetBranchModel.ts";
-import type { RawGitBranchModel } from "@gh-ql-models/RawModels/RawGitBranchModel.ts";
+import { GraphQlClient } from "./GraphQlClient.ts";
+import { createGetBranchesQuery } from "../core/GraphQl/Queries/GetBranchesQuery.ts";
+import { Guard } from "../core/Guard.ts";
+import { Utils } from "../core/Utils.ts";
+import { RepoClient } from "./RepoClient.ts";
+import { getCreateBranchMutation } from "../core/GraphQl/Mutations/CreateBranchMutation.ts";
+import { addCommitMutation } from "../core/GraphQl/Mutations/AddCommitMutation.ts";
+import { AuthError } from "./Errors/AuthError.ts";
+import { GitError } from "./Errors/GitError.ts";
+import type { PageInfoModel } from "../core/Models/GraphQlModels/PageInfoModel.ts";
+import type { GitBranchModel } from "../core/Models/GraphQlModels/GitBranchModel.ts";
+import type { RawRefsGetBranchModel } from "../core/Models/GraphQlModels/RawModels/RawRefsGetBranchModel.ts";
+import type { RawGitBranchModel } from "../core/Models/GraphQlModels/RawModels/RawGitBranchModel.ts";
 
 /**
  * Provides a client for to perform git operations for a GitHub repository.
@@ -96,11 +96,12 @@ export class GitClient extends GraphQlClient {
 
 		// As long as there is another page worth of information
 		while (pageInfo.hasNextPage) {
-			const cursor: string = Utils.isNothing(pageInfo.endCursor) ? "" : <string> pageInfo.endCursor;
+			const cursor: string = Utils.isNothing(pageInfo.endCursor) ? "" : (pageInfo.endCursor as string);
 
-			const query: string = result.length <= 0
-				? createGetBranchesQuery(super.ownerName, super.repoName)
-				: createGetBranchesQuery(super.ownerName, super.repoName, 100, cursor);
+			const query: string =
+				result.length <= 0
+					? createGetBranchesQuery(super.ownerName, super.repoName)
+					: createGetBranchesQuery(super.ownerName, super.repoName, 100, cursor);
 
 			const responseData = await this.executeQuery(query);
 
@@ -115,17 +116,17 @@ export class GitClient extends GraphQlClient {
 				throw new GitError(errorMsg);
 			}
 
-			pageInfo = <PageInfoModel> responseData.data.repository.refs.pageInfo;
+			pageInfo = responseData.data.repository.refs.pageInfo as PageInfoModel;
 
-			const rawBranchData = <RawRefsGetBranchModel> responseData.data.repository.refs;
+			const rawBranchData = responseData.data.repository.refs as RawRefsGetBranchModel;
 
-			const branches = <GitBranchModel[]> rawBranchData.nodes.map((node: RawGitBranchModel) => {
+			const branches = rawBranchData.nodes.map((node: RawGitBranchModel) => {
 				return {
 					id: node.id,
 					name: node.name,
 					oid: node.target.oid,
 				};
-			});
+			}) as GitBranchModel[];
 
 			for (let i = 0; i < branches.length; i++) {
 				const branch = branches[i];

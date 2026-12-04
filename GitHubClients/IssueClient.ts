@@ -1,13 +1,13 @@
-import type { IssueModel } from "@gh-rest-models/IssueModel.ts";
-import type { LabelModel } from "@gh-rest-models/LabelModel.ts";
-import type { IssueOrPRRequestData } from "@core/IssueOrPRRequestData.ts";
-import { Guard } from "@core/Guard.ts";
-import { LabelClient } from "@gh-clients/LabelClient.ts";
-import { Utils } from "@core/Utils.ts";
-import { GitHubHttpStatusCodes, IssueOrPRState } from "@core/Enums.ts";
-import { GitHubClient } from "@gh-clients/GitHubClient.ts";
-import { IssueError } from "@gh-errors/IssueError.ts";
-import { AuthError } from "@gh-errors/AuthError.ts";
+import type { IssueModel } from "../core/Models/IssueModel.ts";
+import type { LabelModel } from "../core/Models/LabelModel.ts";
+import type { IssueOrPRRequestData } from "../core/IssueOrPRRequestData.ts";
+import { Guard } from "../core/Guard.ts";
+import { LabelClient } from "./LabelClient.ts";
+import { Utils } from "../core/Utils.ts";
+import { GitHubHttpStatusCodes, IssueOrPRState } from "../core/Enums.ts";
+import { GitHubClient } from "./GitHubClient.ts";
+import { IssueError } from "./Errors/IssueError.ts";
+import { AuthError } from "./Errors/AuthError.ts";
 
 /**
  * Provides a client for interacting with issues.
@@ -63,7 +63,7 @@ export class IssueClient extends GitHubClient {
 	}
 
 	/**
-	 * Gets all of the open issues in a repository with a name that matches the given {@link IssueClient.repoName}.
+	 * Gets all of the open issues in a repository with a name that matches the given {@link IssueClient}.
 	 * @returns The issues.
 	 * @remarks Does not require authentication.
 	 * @throws An {@link AuthError} or {@link IssueError}.
@@ -82,7 +82,7 @@ export class IssueClient extends GitHubClient {
 	}
 
 	/**
-	 * Gets all of the closed issues in a repository with a name that matches the given {@link IssueClient.repoName}.
+	 * Gets all of the closed issues in a repository with a name that matches the given {@link IssueClient}.
 	 * @returns The issues.
 	 * @remarks Does not require authentication.
 	 * @throws An {@link AuthError} or {@link IssueError}.
@@ -102,7 +102,7 @@ export class IssueClient extends GitHubClient {
 
 	/**
 	 * Gets the given {@link page} of issues where the page quantity matches the given {@link qtyPerPage}, in a repository
-	 * with a name that matches the given {@link IssueClient.repoName}, with the given issue {@link state},
+	 * with a name that matches the given {@link IssueClient}, with the given issue {@link state},
 	 * {@link labels}, and in a milestone with a number that matches the given {@link milestoneNumber}.
 	 * @param page The page of results to return.
 	 * @param qtyPerPage The total to return per {@link page}.
@@ -155,7 +155,7 @@ export class IssueClient extends GitHubClient {
 
 	/**
 	 * Gets an issue with the given {@link issueNumber} from a repository with a name that matches given
-	 * {@link IssueClient.repoName}.
+	 * {@link IssueClient}.
 	 * @param issueNumber The issue number.
 	 * @returns The issue.
 	 * @throws An {@link AuthError} or {@link IssueError}.
@@ -185,7 +185,7 @@ export class IssueClient extends GitHubClient {
 			}
 		}
 
-		const issue = <IssueModel> await this.getResponseData(response);
+		const issue = (await this.getResponseData(response)) as IssueModel;
 
 		if (Utils.isIssue(issue)) {
 			return issue;
@@ -196,7 +196,7 @@ export class IssueClient extends GitHubClient {
 
 	/**
 	 * Adds the given {@link label} to an issue that matches the given {@link issueNumber} in a repository
-	 * with a name that matches the given {@link IssueClient.repoName}.
+	 * with a name that matches the given {@link IssueClient}.
 	 * @param issueNumber The number of an issue.
 	 * @param label The name of the label to add.
 	 * @remarks Requires authentication.
@@ -254,7 +254,7 @@ export class IssueClient extends GitHubClient {
 
 	/**
 	 * Gets all of the labels for an issue that matches the given {@link issueNumber} in a repository
-	 * with a name that matches the given {@link IssueClient.repoName}.
+	 * with a name that matches the given {@link IssueClient}.
 	 * @param issueNumber The number of an issue.
 	 * @returns The labels for an issue.
 	 * @remarks Does not require authentication.
@@ -286,14 +286,14 @@ export class IssueClient extends GitHubClient {
 			}
 		}
 
-		const responseData = <LabelModel[]> await this.getResponseData(response);
+		const responseData = (await this.getResponseData(response)) as LabelModel[];
 
 		return responseData.map((label: LabelModel) => label.name);
 	}
 
 	/**
 	 * Returns a value indicating whether or not an issue with the given {@link issueNumber} exists regardless
-	 * of its state, in a repository with a name that matches the given {@link IssueClient.repoName}.
+	 * of its state, in a repository with a name that matches the given {@link IssueClient}.
 	 * @param issueNumber The issue number.
 	 * @returns True if the issue exists, otherwise false.
 	 * @throws An {@link AuthError} or {@link IssueError}.
@@ -306,7 +306,7 @@ export class IssueClient extends GitHubClient {
 
 	/**
 	 * Returns a value indicating whether or not an open issue with the given {@link issueNumber} exists in a
-	 * repository with a name that matches the given {@link IssueClient.repoName}.
+	 * repository with a name that matches the given {@link IssueClient}.
 	 * @param issueNumber The issue number.
 	 * @returns True if the issue exists and is open, otherwise false.
 	 * @throws An {@link AuthError} or {@link IssueError}.
@@ -319,7 +319,7 @@ export class IssueClient extends GitHubClient {
 
 	/**
 	 * Returns a value indicating whether or not a closed issue with the given {@link issueNumber} exists in a
-	 * repository with a name that matches the given {@link IssueClient.repoName}.
+	 * repository with a name that matches the given {@link IssueClient}.
 	 * @param issueNumber The issue number.
 	 * @returns True if the issue exists and is open, otherwise false.
 	 * @throws An {@link AuthError} or {@link IssueError}.
@@ -332,7 +332,7 @@ export class IssueClient extends GitHubClient {
 
 	/**
 	 * Updates an issue with the given {@link issueNumber} and {@link issueData}, in a repository with a name
-	 * that matches the given {@link IssueClient.repoName}.
+	 * that matches the given {@link IssueClient}.
 	 * @param issueNumber The issue number.
 	 * @param issueData The data to update the issue with.
 	 * @remarks Requires authentication.
@@ -372,7 +372,7 @@ export class IssueClient extends GitHubClient {
 
 	/**
 	 * Checks if an issue with the given {@link issueNumber } exists with the given {@link state} in a
-	 * repository with a name that matches the given {@link IssueClient.repoName}.
+	 * repository with a name that matches the given {@link IssueClient}.
 	 * @param issueNumber The number of the issue.
 	 * @returns True if the issue exists, otherwise false.
 	 * @throws The {@link IssueError} if an error occurs while checking if the open or closed issue exists.
@@ -399,7 +399,7 @@ export class IssueClient extends GitHubClient {
 
 	/**
 	 * Gets the given {@link page} of issues where the page quantity matches the given {@link qtyPerPage}, in a repository
-	 * with a name that matches the given {@link IssueClient.repoName}, with the given issue {@link state},
+	 * with a name that matches the given {@link IssueClient}, with the given issue {@link state},
 	 * {@link labels}, and in a milestone with a number that matches the given {@link milestoneNumber}.
 	 * @param page The page of results to return.
 	 * @param qtyPerPage The total to return per {@link page}.
@@ -428,18 +428,21 @@ export class IssueClient extends GitHubClient {
 		qtyPerPage = Utils.clamp(qtyPerPage, 1, 100);
 
 		// REST API Docs: https://docs.github.com/en/rest/issues/issues?apiVersion=2022-11-28#list-repository-issues
-		const labelList = labels?.filter((l) => !Utils.isNothing(l)).map((l) => l.trim()).join(",") ?? "";
+		const labelList =
+			labels
+				?.filter((l) => !Utils.isNothing(l))
+				.map((l) => l.trim())
+				.join(",") ?? "";
 
 		const milestoneNumberQueryParam = Utils.isNothing(milestoneNumber) ? "" : `&milestone=${milestoneNumber}`;
 		const labelListQueryParam = labelList.length > 0 ? `&labels=${labelList}` : "";
 
-		const queryParams =
-			`?page=${page}&per_page=${qtyPerPage}&state=${state}${labelListQueryParam}${milestoneNumberQueryParam}`;
+		const queryParams = `?page=${page}&per_page=${qtyPerPage}&state=${state}${labelListQueryParam}${milestoneNumberQueryParam}`;
 		const url = `${this.baseUrl}/repos/${super.ownerName}/${super.repoName}/issues${queryParams}`;
 
 		const response: Response = await this.requestGET(url);
 
-		const issues = (<IssueModel[]> await this.getResponseData(response)).filter((issue) => Utils.isIssue(issue));
+		const issues = ((await this.getResponseData(response)) as IssueModel[]).filter((issue) => Utils.isIssue(issue));
 
 		return [issues, response];
 	}

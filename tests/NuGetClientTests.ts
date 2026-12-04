@@ -1,7 +1,8 @@
-import { assertEquals } from "@std/assert";
-import { NuGetClient } from "@pkg-clients/NuGetClient.ts";
+import { test } from "node:test";
+import assert from "assert/strict";
+import { NuGetClient } from "../PackageClients/NuGetClient.ts";
 
-Deno.test("ctor |> when-invoked |> creates-and-sets-accept-header", () => {
+test("ctor |> when-invoked |> creates-and-sets-accept-header", () => {
 	// Arrange
 	const sut = new NuGetClient();
 
@@ -9,5 +10,5 @@ Deno.test("ctor |> when-invoked |> creates-and-sets-accept-header", () => {
 	const actual = sut.getHeader("Accept");
 
 	// Assert
-	assertEquals(actual, "json");
+	assert.deepStrictEqual(actual, "json");
 });

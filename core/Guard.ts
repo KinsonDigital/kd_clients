@@ -1,4 +1,4 @@
-import { Utils } from "@core/Utils.ts";
+import { Utils } from "./Utils.ts";
 
 /**
  * A class that contains functions to check if values are invalid.
@@ -9,11 +9,7 @@ export class Guard {
 	 * @param value The value to check.
 	 * @returns True if the value is null, undefined, or empty, otherwise false.
 	 */
-	public static isNothing<T>(
-		value: undefined | null | string | number | T[] | object,
-		funcName = "",
-		paramName = "",
-	): void {
+	public static isNothing<T>(value: undefined | null | string | number | T[] | object, funcName = "", paramName = ""): void {
 		if (Utils.isNothing(value)) {
 			let errorMsg = "The value is null, undefined, or empty.";
 

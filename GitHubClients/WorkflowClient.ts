@@ -1,13 +1,13 @@
-import { Guard } from "@core/Guard.ts";
-import { Utils } from "@core/Utils.ts";
-import { GitHubHttpStatusCodes, WorkflowEvent, WorkflowRunStatus } from "@core/Enums.ts";
-import { GitHubClient } from "@gh-clients/GitHubClient.ts";
-import { AuthError } from "@gh-errors/AuthError.ts";
-import { WorkflowError } from "@gh-errors/WorkflowError.ts";
-import type { WorkflowRunModel } from "@gh-rest-models/WorkflowRunModel.ts";
-import type { WorkflowRunsModel } from "@gh-rest-models/WorkflowRunsModel.ts";
-import type { AnyBranch } from "@core/Types.ts";
-import type { GithubResponse } from "@gh-clients/GithubResponse.ts";
+import { Guard } from "../core/Guard.ts";
+import { Utils } from "../core/Utils.ts";
+import { GitHubHttpStatusCodes, WorkflowEvent, WorkflowRunStatus } from "../core/Enums.ts";
+import { GitHubClient } from "./GitHubClient.ts";
+import { AuthError } from "./Errors/AuthError.ts";
+import { WorkflowError } from "./Errors/WorkflowError.ts";
+import type { WorkflowRunModel } from "../core/Models/WorkflowRunModel.ts";
+import type { WorkflowRunsModel } from "../core/Models/WorkflowRunsModel.ts";
+import type { AnyBranch } from "../core/Types.ts";
+import type { GithubResponse } from "./GithubResponse.ts";
 
 /**
  * Provides a client for interacting with workflow runs.
@@ -114,10 +114,7 @@ export class WorkflowClient extends GitHubClient {
 	 * 2. The {@link AuthError} if there was an issue with the authentication.
 	 * 3. The {@link WorkflowError} if there was an issue getting the workflow runs.
 	 */
-	public async getCompletedWorkflowRunsByBranch(
-		branch: string,
-		event: WorkflowEvent,
-	): Promise<WorkflowRunModel[]> {
+	public async getCompletedWorkflowRunsByBranch(branch: string, event: WorkflowEvent): Promise<WorkflowRunModel[]> {
 		Guard.isNothing(branch, "getCompletedWorkflowRunsByBranch", "branch");
 
 		branch = branch.trim();
@@ -180,10 +177,7 @@ export class WorkflowClient extends GitHubClient {
 	 * 2. The {@link AuthError} if there was an issue with the authentication.
 	 * 3. The {@link WorkflowError} if there was an issue getting the workflow runs.
 	 */
-	public async getFailedWorkflowRunsByBranch(
-		branch: string,
-		event: WorkflowEvent,
-	): Promise<WorkflowRunModel[]> {
+	public async getFailedWorkflowRunsByBranch(branch: string, event: WorkflowEvent): Promise<WorkflowRunModel[]> {
 		Guard.isNothing(branch, "getFailedWorkflowRunsByBranch", "branch");
 
 		branch = branch.trim();
@@ -439,8 +433,8 @@ export class WorkflowClient extends GitHubClient {
 			1,
 			100,
 			(pageOfData: WorkflowRunModel[]) => {
-				return pageOfData.filter((workflowRun) =>
-					workflowRun.pull_requests !== null && workflowRun.pull_requests.length > 0
+				return pageOfData.filter(
+					(workflowRun) => workflowRun.pull_requests !== null && workflowRun.pull_requests.length > 0,
 				);
 			},
 		);
@@ -488,11 +482,7 @@ export class WorkflowClient extends GitHubClient {
 	 * 2. The {@link AuthError} if there was an issue with the authentication.
 	 * 3. The {@link WorkflowError} if there was an issue getting the workflow runs.
 	 */
-	public async executeWorkflow(
-		branchName: string,
-		workflowFileName: string,
-		inputs?: [string, string][],
-	): Promise<void> {
+	public async executeWorkflow(branchName: string, workflowFileName: string, inputs?: [string, string][]): Promise<void> {
 		const funcName = "executeWorkflow";
 		Guard.isNothing(branchName, funcName, "branchName");
 		Guard.isNothing(workflowFileName, funcName, "workflowFileName");

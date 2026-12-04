@@ -1,10 +1,9 @@
-import { ReleaseError } from "@gh-errors/ReleaseError.ts";
-import { ReleaseClient } from "@gh-clients/ReleaseClient.ts";
-import { assertRejects } from "@std/assert";
-import { stub } from "@std/testing/mock";
-import { assertEquals } from "@std/assert";
+import { test } from "node:test";
+import assert from "assert/strict";
+import { ReleaseError } from "../GitHubClients/Errors/ReleaseError.ts";
+import { ReleaseClient } from "../GitHubClients/ReleaseClient.ts";
 
-Deno.test("getReleases |> with_not_found_response |> throws_error", async () => {
+test("getReleases |> with_not_found_response |> throws_error", async (t) => {
 	// Arrange
 	const ownerName = "KinsonDigital";
 	const repoName = "kd_clients";
@@ -18,16 +17,20 @@ Deno.test("getReleases |> with_not_found_response |> throws_error", async () => 
 	let expectedMsg = `The releases for the repository owner '${ownerName}'`;
 	expectedMsg += ` and for the repository '${repoName}' could not be found.`;
 
-	stub(client, "requestGET", (_) => Promise.resolve(stubbedResponse));
+	t.mock.method(client, "requestGET", (_: string) => Promise.resolve(stubbedResponse));
 
 	// Act
 	const act = async () => await client.getReleases(1, 10);
 
 	// Assert
-	await assertRejects(act, ReleaseError, expectedMsg);
+	await assert.rejects(act, (error: unknown) => {
+		assert.ok(error instanceof ReleaseError);
+		assert.ok(error.message.includes(expectedMsg));
+		return true;
+	});
 });
 
-Deno.test("updateReleaseById |> with_not_found_response |> throws_error", async () => {
+test("updateReleaseById |> with_not_found_response |> throws_error", async (t) => {
 	// Arrange
 	const ownerName = "KinsonDigital";
 	const repoName = "kd_clients";
@@ -42,16 +45,20 @@ Deno.test("updateReleaseById |> with_not_found_response |> throws_error", async 
 
 	const expectedMsg = `A release with the release if of '${releaseId}' does not exist.`;
 
-	stub(client, "requestPATCH", (_) => Promise.resolve(stubbedResponse));
+	t.mock.method(client, "requestPATCH", (_: string) => Promise.resolve(stubbedResponse));
 
 	// Act
 	const act = async () => await client.updateReleaseById(releaseId, text);
 
 	// Assert
-	await assertRejects(act, ReleaseError, expectedMsg);
+	await assert.rejects(act, (error: unknown) => {
+		assert.ok(error instanceof ReleaseError);
+		assert.ok(error.message.includes(expectedMsg));
+		return true;
+	});
 });
 
-Deno.test("updateReleaseById |> when_not_ok_or_not_found_response |> throws_error", async () => {
+test("updateReleaseById |> when_not_ok_or_not_found_response |> throws_error", async (t) => {
 	// Arrange
 	const ownerName = "KinsonDigital";
 	const repoName = "kd_clients";
@@ -66,16 +73,20 @@ Deno.test("updateReleaseById |> when_not_ok_or_not_found_response |> throws_erro
 
 	const expectedMsg = `Status Code: 400 - whoops`;
 
-	stub(client, "requestPATCH", (_) => Promise.resolve(stubbedResponse));
+	t.mock.method(client, "requestPATCH", (_: string) => Promise.resolve(stubbedResponse));
 
 	// Act
 	const act = async () => await client.updateReleaseById(releaseId, text);
 
 	// Assert
-	await assertRejects(act, Error, expectedMsg);
+	await assert.rejects(act, (error: unknown) => {
+		assert.ok(error instanceof Error);
+		assert.ok(error.message.includes(expectedMsg));
+		return true;
+	});
 });
 
-Deno.test("updateReleaseById |> when_updating_release |> updates_the_release", async () => {
+test("updateReleaseById |> when_updating_release |> updates_the_release", async (t) => {
 	// Arrange
 	const ownerName = "KinsonDigital";
 	const repoName = "kd_clients";
@@ -87,13 +98,16 @@ Deno.test("updateReleaseById |> when_updating_release |> updates_the_release", a
 		status: 200,
 	});
 
-	const spyRequestPATCH = stub(client, "requestPATCH", (_) => Promise.resolve(stubbedResponse));
+	const spyRequestPATCH = t.mock.method(client, "requestPATCH", (_: string) => Promise.resolve(stubbedResponse));
 
 	// Act
 	await client.updateReleaseById(releaseId, text);
 
 	// Assert
-	assertEquals(spyRequestPATCH.calls.length, 1);
-	assertEquals(spyRequestPATCH.calls[0].args[0], "https://api.github.com/repos/KinsonDigital/kd_clients/releases/123");
-	assertEquals(spyRequestPATCH.calls[0].args[1], JSON.stringify({ body: text }));
+	assert.deepStrictEqual(spyRequestPATCH.mock.calls.length, 1);
+	assert.deepStrictEqual(
+		spyRequestPATCH.mock.calls[0]?.arguments[0],
+		"https://api.github.com/repos/KinsonDigital/kd_clients/releases/123",
+	);
+	assert.deepStrictEqual(spyRequestPATCH.mock.calls[0]?.arguments[1], JSON.stringify({ body: text }));
 });

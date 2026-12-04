@@ -1,6 +1,6 @@
-import { Utils } from "@core/Utils.ts";
-import type { LinkHeader } from "@core/LinkHeader.ts";
-import type { PageInfo } from "@core/PageInfo.ts";
+import { Utils } from "./Utils.ts";
+import type { LinkHeader } from "./LinkHeader.ts";
+import type { PageInfo } from "./PageInfo.ts";
 
 /**
  * Parses link headers to collect pagination information.
@@ -19,7 +19,7 @@ export class LinkHeaderParser {
 			return null;
 		}
 
-		const linkHeader = isString ? responseOrHeaderString : <string> responseOrHeaderString.headers.get("Link");
+		const linkHeader = isString ? responseOrHeaderString : (responseOrHeaderString.headers.get("Link") as string);
 
 		const headerSections: string[] = Utils.splitByComma(linkHeader).map((i) => i.trim());
 		const linkHeaderInfo: LinkHeader = {
@@ -74,6 +74,6 @@ export class LinkHeaderParser {
 	}
 
 	private isResponse(responseOrHeaderString: Response | string): responseOrHeaderString is Response {
-		return (<Response> responseOrHeaderString).headers !== undefined;
+		return (responseOrHeaderString as Response).headers !== undefined;
 	}
 }

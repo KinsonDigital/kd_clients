@@ -1,8 +1,9 @@
 // deno-lint-ignore-file no-import-prefix
 
+import { readFileSync } from "fs";
 import { delay } from "jsr:@std/async@1.3.0";
 import { existsSync, walkSync } from "jsr:@std/fs@1.0.23";
-import { Input } from "jsr:@cliffy/prompt@1.0.0";
+import { Input } from "@cliffy/prompt";
 import type { IssueOrPRRequestData } from "jsr:@kinsondigital/kd-clients@1.0.0-preview.15/core";
 import { IssueClient, ProjectClient, PullRequestClient } from "jsr:@kinsondigital/kd-clients@1.0.0-preview.15/github";
 import {
@@ -16,25 +17,22 @@ import {
 } from "jsr:@kinsondigital/sprocket@3.0.0/git";
 import { printCyan, printGray, printIndianRed, printYellow } from "jsr:@kinsondigital/sprocket@3.0.0/console";
 
-const token = (Deno.env.get("CICD_TOKEN") ?? "").trim();
+const token = (process.env.CICD_TOKEN ?? "").trim();
 const prReviewer = "KinsonDigitalAdmin";
 
 if (token === undefined || token === null || token === "") {
 	console.log("The environment variable 'CICD_TOKEN' does not exist.");
-	Deno.exit(1);
+	process.exit(1);
 }
 
 const GET_DIR_PATH = "./.git";
 const GIT_CONFIG_FILE_PATH = "./.git/config";
 
 // If the git dir path or git config file path do not exist, notify the user and stop the process
-if (
-	!existsSync(GET_DIR_PATH, { isDirectory: true }) ||
-	!existsSync(GIT_CONFIG_FILE_PATH, { isFile: true })
-) {
+if (!existsSync(GET_DIR_PATH, { isDirectory: true }) || !existsSync(GIT_CONFIG_FILE_PATH, { isFile: true })) {
 	printIndianRed("Not a valid git repository");
 
-	Deno.exit(1);
+	process.exit(1);
 }
 
 let repoOwnerName = "KinsonDigital";
@@ -42,13 +40,13 @@ let repoName = "kd_clients";
 
 try {
 	printGray("Validating repository");
-	const gitConfigFileData = Deno.readTextFileSync(GIT_CONFIG_FILE_PATH);
+	const gitConfigFileData = readFileSync(GIT_CONFIG_FILE_PATH, "utf-8");
 	const remoteOriginMatch = gitConfigFileData.match(/\[remote "origin"\][\s\S]*?url = (.+)/m) ?? "";
 
 	if (remoteOriginMatch === null) {
 		printIndianRed("The repository does not have a remote configured.");
 
-		Deno.exit(1);
+		process.exit(1);
 	}
 
 	const remoteText = remoteOriginMatch[0];
@@ -57,11 +55,9 @@ try {
 	const urlMatch = remoteText.match(urlRegex);
 
 	if (urlMatch === null) {
-		printIndianRed(
-			"The repository does not have a remote 'origin' URL configured.",
-		);
+		printIndianRed("The repository does not have a remote 'origin' URL configured.");
 
-		Deno.exit(1);
+		process.exit(1);
 	}
 
 	const urlMatchText = urlMatch[0];
@@ -70,7 +66,7 @@ try {
 
 	if (!githubUrlRegex.test(url)) {
 		printIndianRed("The remote 'origin' URL is not a valid GitHub URL.");
-		Deno.exit(1);
+		process.exit(1);
 	}
 
 	printGray("Getting GitHub repository owner and name");
@@ -84,7 +80,7 @@ try {
 	const errMsg = error instanceof Error ? error.message : "An error occurred reading the git config file.";
 	printIndianRed(errMsg);
 
-	Deno.exit(1);
+	process.exit(1);
 }
 
 // Validates that the issue number exists
@@ -134,7 +130,9 @@ const featureBranch = await Input.prompt({
 
 		const regex = /^[a-zA-Z\-]+$/gm;
 		// Remove leading and trailing hyphens, trim, lowercase, and replace spaces and underscores with hyphens
-		value = value.trim().toLowerCase()
+		value = value
+			.trim()
+			.toLowerCase()
 			.replaceAll(" ", "-")
 			.replaceAll("_", "-")
 			.replace(/-{2,}/g, "-")
@@ -142,9 +140,7 @@ const featureBranch = await Input.prompt({
 			.replace(/-+$/, "");
 
 		if (!regex.test(value)) {
-			printIndianRed(
-				"Branch name must match the pattern 'feature/123-my-branch'.",
-			);
+			printIndianRed("Branch name must match the pattern 'feature/123-my-branch'.");
 
 			return false;
 		}
@@ -152,7 +148,9 @@ const featureBranch = await Input.prompt({
 		return true;
 	},
 	transform: (value) => {
-		const transformedValue = value.trim().toLowerCase()
+		const transformedValue = value
+			.trim()
+			.toLowerCase()
 			.replaceAll(" ", "-")
 			.replaceAll("_", "-")
 			.replace(/-{2,}/g, "-") // 2 or more consecutive hyphens
@@ -201,10 +199,9 @@ try {
 	const issue = await issueClient.getIssue(issueNumber);
 
 	printGray("Searching for 'pr-template.md' file");
-	const templateFiles = Array.from(
-		walkSync("./", { includeFiles: true, match: [/pr-template\.md$/] }),
-	)
-		.map((entry) => entry.path);
+	const templateFiles = Array.from(walkSync("./", { includeFiles: true, match: [/pr-template\.md$/] })).map(
+		(entry) => entry.path,
+	);
 
 	const prTemplateFilePath = templateFiles.length > 0 ? templateFiles[0] : "";
 	const noTemplateFoundDescription = "No template file 'pr-template.md' was found.";
@@ -219,10 +216,7 @@ try {
 	let prDescription = templateFound ? await Deno.readTextFile(prTemplateFilePath) : noTemplateFoundDescription;
 
 	// Replace issue number placeholder with actual issue number
-	prDescription = prDescription.replace(
-		"{ISSUE_NUMBER}",
-		issue.number.toString(),
-	);
+	prDescription = prDescription.replace("{ISSUE_NUMBER}", issue.number.toString());
 
 	// Create a pull request
 	const prClient = new PullRequestClient(repoOwnerName, repoName, token);
@@ -247,9 +241,7 @@ try {
 	};
 
 	// Update the labels assignees, and milestone to match the linked issue
-	printGray(
-		`Setting pull request assignees, labels, and milestone to match issue '${newPr.number}'.`,
-	);
+	printGray(`Setting pull request assignees, labels, and milestone to match issue '${newPr.number}'.`);
 	await prClient.updatePullRequest(newPr.number, prData);
 
 	const projClient = new ProjectClient(repoOwnerName, repoName, token);
@@ -260,10 +252,7 @@ try {
 	// Sync all of the issue projects to the pull request
 	for await (const issueProject of issueProjects) {
 		printGray(`Adding pull request to project '${issueProject.title}'`);
-		await projClient.addPullRequestToProject(
-			newPr.number,
-			issueProject.title,
-		);
+		await projClient.addPullRequestToProject(newPr.number, issueProject.title);
 	}
 
 	printCyan(`Pull request '#${newPr.number}' has been created successfully!`);

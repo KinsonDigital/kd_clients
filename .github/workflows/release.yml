@@ -87,20 +87,12 @@ jobs:
     outputs:
       version: ${{ steps.get_version.outputs.version }}
     steps:
-      - name: Setup Deno (${{ vars.DENO_VERSION }})
-        uses: denoland/setup-deno@v2
-        with:
-          deno-version: ${{ vars.DENO_VERSION }}
-
       - name: Checkout Repository
-        uses: actions/checkout@v6
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       - name: Get Version
         id: get_version
-        run: |
-          $scriptPath = "${{ github.workspace }}/.github/cicd/scripts/get-version.ts";
-
-          deno run -ERW "$scriptPath";
+        run: node "${{ github.workspace }}/.github/cicd/scripts/get-version.ts";
 
 
   validate_release:
@@ -129,13 +121,20 @@ jobs:
             exit 1;
           }
 
-      - name: Setup Deno (${{ vars.DENO_VERSION }})
-        uses: denoland/setup-deno@v2
+      - name: Setup pnpm
+        uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+
+      - name: Setup Node
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
-          deno-version: ${{ vars.DENO_VERSION }}
+          node-version: ${{ vars.NODE_VERSION }}
+          cache: pnpm
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
 
       - name: Checkout Repository
-        uses: actions/checkout@v6
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       - name: Validate Tag
         id: validate-tag
@@ -145,16 +144,7 @@ jobs:
           REPO_NAME: ${{ vars.PROJECT_NAME }}
           VERSION: ${{ needs.get_version.outputs.version }}
           GITHUB_TOKEN: ${{ secrets.CICD_TOKEN }}
-        run: deno run -EN "${{ github.workspace }}/.github/cicd/scripts/validate-tag.ts";
-
-      - name: JSR Package Does Not Exist
-        id: jsr-package-does-not-exist
-        continue-on-error: true
-        env:
-          SCOPE: ${{ vars.JSR_SCOPE }}
-          PACKAGE_NAME: ${{ vars.JSR_PACKAGE_NAME }}
-          VERSION: ${{ needs.get_version.outputs.version }}
-        run: deno run -EN "${{ github.workspace }}/.github/cicd/scripts/jsr-pkg-version-does-not-exist.ts";
+        run: node .github/cicd/scripts/validate-tag.ts;
 
       - name: Release Notes Exist
         id: release-notes-exist
@@ -162,7 +152,7 @@ jobs:
         env:
           VERSION_TYPE: ${{ inputs.release-type }}
           VERSION: ${{ needs.get_version.outputs.version }}
-        run: deno run -ER "${{ github.workspace }}/.github/cicd/scripts/check-release-notes.ts";
+        run: node .github/cicd/scripts/check-release-notes.ts;
 
       - name: GitHub Release Does Not Exist
         id: github-release-does-not-exist
@@ -172,7 +162,7 @@ jobs:
           REPO_NAME: ${{ vars.PROJECT_NAME }}
           TAG_NAME: ${{ needs.get_version.outputs.version }}
           GITHUB_TOKEN: ${{ secrets.CICD_TOKEN }}
-        run: deno run -EN "${{ github.workspace }}/.github/cicd/scripts/github-release-does-not-exist.ts";
+        run: node .github/cicd/scripts/github-release-does-not-exist.ts;
 
       - name: Milestone Exists
         id: milestone-exists
@@ -182,22 +172,17 @@ jobs:
           OWNER_NAME: ${{ vars.ORGANIZATION_NAME }}
           REPO_NAME: ${{ vars.PROJECT_NAME }}
           GITHUB_TOKEN: ${{ secrets.CICD_TOKEN }}
-        run: deno run -EN "${{ github.workspace }}/.github/cicd/scripts/milestone-exists.ts";
+        run: node .github/cicd/scripts/milestone-exists.ts;
 
       - name: Process Step Results
         run: |
           $validateTagFailed = "${{ steps.validate-tag.outcome == 'failure' }}";
-          $jsrPkgDoesNotExistFailed = "${{ steps.jsr-package-does-not-exist.outcome == 'failure' }}";
           $releaseNotesExistFailed = "${{ steps.release-notes-exist.outcome == 'failure' }}";
           $githubReleaseDoesNotExistFailed = "${{ steps.github-release-does-not-exist.outcome == 'failure' }}";
           $milestoneExistsFailed = "${{ steps.milestone-exists.outcome == 'failure' }}";
 
           if ($validateTagFailed -eq "true") {
             Write-Host "::error::The tag is invalid.";
-          }
-
-          if ($jsrPkgDoesNotExistFailed -eq "true") {
-            Write-Host "::error::The JSR package already exists.";
           }
 
           if ($releaseNotesExistFailed -eq "true") {
@@ -213,7 +198,6 @@ jobs:
           }
 
           if ($validateTagFailed -eq "true" `
-              -or $jsrPkgDoesNotExistFailed -eq "true" `
               -or $releaseNotesExistFailed -eq "true" `
               -or $githubReleaseDoesNotExistFailed -eq "true" `
               -or $milestoneExistsFailed -eq "true") {
@@ -234,34 +218,47 @@ jobs:
           deno-version: ${{ vars.DENO_VERSION }}
 
       - name: Checkout Repository (${{ github.repository }})
-        uses: actions/checkout@v6
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
-      - name: Deno Check
-        id: deno-check
-        continue-on-error: true
-        run: deno check ./**/*.ts
+      - name: Setup pnpm
+        uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
 
-      - name: Deno Lint
-        id: deno-lint
-        continue-on-error: true
-        run: deno lint
+      - name: Setup Node
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: ${{ vars.NODE_VERSION }}
+          cache: pnpm
+          registry-url: "https://registry.npmjs.org"
 
-      - name: Deno Format
-        id: deno-format
-        continue-on-error: true
-        run: deno fmt ./**/*.ts --check
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
 
-      - name: Deno Tests
-        id: deno-tests
+      - name: Check
+        id: check
         continue-on-error: true
-        run: deno test -R ./tests/*Tests.ts;
+        run: pnpm check
+
+      - name: Lint
+        id: lint
+        continue-on-error: true
+        run: pnpm lint
+
+      - name: Format
+        id: format
+        continue-on-error: true
+        run: pnpm format-check
+
+      - name: Tests
+        id: tests
+        continue-on-error: true
+        run: pnpm test;
 
       - name: Validate Checks
         run: |
-          $lintFailed = "${{ steps.deno-lint.outcome }}" -eq "failure";
-          $formatFailed = "${{ steps.deno-format.outcome }}" -eq "failure";
-          $checkFailed = "${{ steps.deno-check.outcome }}" -eq "failure";
-          $testsFailed = "${{ steps.deno-tests.outcome }}" -eq "failure";
+          $lintFailed = "${{ steps.lint.outcome }}" -eq "failure";
+          $formatFailed = "${{ steps.format.outcome }}" -eq "failure";
+          $checkFailed = "${{ steps.check.outcome }}" -eq "failure";
+          $testsFailed = "${{ steps.tests.outcome }}" -eq "failure";
 
           if ($lintFailed) {
             Write-Host "::error::The lint check has failed.";
@@ -283,9 +280,11 @@ jobs:
             exit "${{ inputs.dry-run }}" -eq "true" ? 0 : 1;
           }
 
-      - name: Publish To JSR
+      - name: Publish To npm
         if: ${{ inputs.dry-run == false }}
-        run: deno publish;
+        run: pnpm build && npm stage publish;
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_DEPLOY_TOKEN }} # TODO: NEED TO SET THIS TO A VALID VALUE AFTER NPM ACCOUNT IS UNLOCKED ON DEC 6
 
       - name: Create Release Notes Path
         id: create-release-notes-path
@@ -296,7 +295,7 @@ jobs:
 
       - name: Creating ${{ inputs.release-type }} GitHub Release
         if: ${{ inputs.dry-run == false }}
-        uses: softprops/action-gh-release@v3
+        uses: softprops/action-gh-release@88b783939ccdbabad21b9a37510aed7fad5f2e60 # v3.0.5
         with: 
           name: "🚀${{ inputs.release-type }} Release - ${{ needs.get_version.outputs.version }}" 
           body_path: "${{ steps.create-release-notes-path.outputs.release-notes-dir-path }}/Release-Notes-v${{ needs.get_version.outputs.version }}.md"

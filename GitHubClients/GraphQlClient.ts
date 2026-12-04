@@ -1,7 +1,7 @@
-import { Utils } from "@core/Utils.ts";
-import { Guard } from "@core/Guard.ts";
-import { AuthError } from "@gh-errors/AuthError.ts";
-import type { GraphQlRequestResponseModel } from "@gh-rest-models/GraphQlModels/GraphQlRequestResponseModel.ts";
+import { Utils } from "../core/Utils.ts";
+import { Guard } from "../core/Guard.ts";
+import { AuthError } from "./Errors/AuthError.ts";
+import type { GraphQlRequestResponseModel } from "../core/Models/GraphQlModels/GraphQlRequestResponseModel.ts";
 
 /**
  * Provides a base class for HTTP clients.

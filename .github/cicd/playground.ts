@@ -1,7 +1,7 @@
-const _ownerName = (Deno.env.get("OWNER_NAME") ?? "").trim();
-const _repoName = (Deno.env.get("REPO_NAME") ?? "").trim();
-const _token = (Deno.env.get("GITHUB_TOKEN") ?? "").trim();
-const _rootRepoDirPath = (Deno.env.get("WORKING_DIR") ?? "").trim();
+const _ownerName = (process.env["OWNER_NAME"] ?? "").trim();
+const _repoName = (process.env["REPO_NAME"] ?? "").trim();
+const _token = (process.env["GITHUB_TOKEN"] ?? "").trim();
+const _rootRepoDirPath = (process.env["WORKING_DIR"] ?? "").trim();
 
 
 

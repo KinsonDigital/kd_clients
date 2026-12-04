@@ -1,9 +1,9 @@
-import { Utils } from "@core/Utils.ts";
-import { MilestoneClient } from "@gh-clients/MilestoneClient.ts";
-import { OrgClient } from "@gh-clients/OrgClient.ts";
-import { RepoClient } from "@gh-clients/RepoClient.ts";
-import { UsersClient } from "@gh-clients/UsersClient.ts";
-import getEnvVar from "@cicd/core/GetEnvVar.ts";
+import { Utils } from "../../../core/Utils.ts";
+import { MilestoneClient } from "../../../GitHubClients/MilestoneClient.ts";
+import { OrgClient } from "../../../GitHubClients/OrgClient.ts";
+import { RepoClient } from "../../../GitHubClients/RepoClient.ts";
+import { UsersClient } from "../../../GitHubClients/UsersClient.ts";
+import getEnvVar from "./GetEnvVar.ts";
 
 /**
  * Validates that a GitHub user exists.
@@ -17,10 +17,10 @@ const validateUserExists = async (scriptFileName?: string): Promise<void> => {
 
 	const userCLient = new UsersClient(ownerName, repoName, token);
 
-	if (!await userCLient.userExists(ownerName)) {
+	if (!(await userCLient.userExists(ownerName))) {
 		const errorMsg = `The user '${ownerName}' does not exist.`;
 		Utils.printError(errorMsg);
-		Deno.exit(1);
+		process.exit(1);
 	}
 };
 
@@ -37,11 +37,11 @@ const validateOrgExists = async (scriptFileName?: string): Promise<void> => {
 
 	// If the org does not exist
 	if (!(await orgClient.exists())) {
-		const errorMsg = `The organization '${ownerName}' does not exist.` +
-			(Utils.isNothing(scriptFileName) ? "" : `\n\t${scriptFileName}`);
+		const errorMsg =
+			`The organization '${ownerName}' does not exist.` + (Utils.isNothing(scriptFileName) ? "" : `\n\t${scriptFileName}`);
 
 		Utils.printError(errorMsg);
-		Deno.exit(1);
+		process.exit(1);
 	}
 };
 
@@ -58,11 +58,11 @@ const validateRepoExists = async (scriptFileName?: string): Promise<void> => {
 	const repoClient = new RepoClient(ownerName, repoName, token);
 
 	if (!(await repoClient.exists())) {
-		const errorMsg = `The repository '${repoName}' does not exist.` +
-			(Utils.isNothing(scriptFileName) ? "" : `\n\t${scriptFileName}`);
+		const errorMsg =
+			`The repository '${repoName}' does not exist.` + (Utils.isNothing(scriptFileName) ? "" : `\n\t${scriptFileName}`);
 
 		Utils.printError(errorMsg);
-		Deno.exit(1);
+		process.exit(1);
 	}
 };
 
@@ -80,11 +80,12 @@ const validateMilestoneExists = async (milestoneTitle: string, scriptFileName?: 
 	const milestoneClient = new MilestoneClient(ownerName, repoName, token);
 
 	if (!(await milestoneClient.exists(milestoneTitle))) {
-		const errorMsg = `The milestone '${milestoneTitle}' for repo '${repoName}' does not exist.` +
+		const errorMsg =
+			`The milestone '${milestoneTitle}' for repo '${repoName}' does not exist.` +
 			(Utils.isNothing(scriptFileName) ? "" : `\n\t${scriptFileName}`);
 
 		Utils.printError(errorMsg);
-		Deno.exit(1);
+		process.exit(1);
 	}
 };
 

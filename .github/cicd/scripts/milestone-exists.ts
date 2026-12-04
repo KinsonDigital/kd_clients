@@ -1,5 +1,5 @@
-import getEnvVar from "@cicd/core/GetEnvVar.ts";
-import { validateMilestoneExists, validateOrgExists, validateRepoExists } from "@cicd/core/Validators.ts";
+import getEnvVar from "../core/GetEnvVar.ts";
+import { validateMilestoneExists, validateOrgExists, validateRepoExists } from "../core/Validators.ts";
 
 const scriptFileName = new URL(import.meta.url).pathname.split("/").pop();
 

@@ -1,8 +1,8 @@
-import { WebApiClient } from "@core/WebApiClient.ts";
-import { Guard } from "@core/Guard.ts";
-import { NuGetHttpStatusCodes } from "@core/Enums.ts";
-import { NuGetError } from "@pkg-errors/NuGetError.ts";
-import { Utils } from "@core/Utils.ts";
+import { WebApiClient } from "../core/WebApiClient.ts";
+import { Guard } from "../core/Guard.ts";
+import { NuGetHttpStatusCodes } from "../core/Enums.ts";
+import { NuGetError } from "./Errors/NuGetError.ts";
+import { Utils } from "../core/Utils.ts";
 
 /**
  * References:
@@ -84,8 +84,9 @@ export class NuGetClient extends WebApiClient {
 					return true;
 				}
 
-				const versions = <string[]> (await this.getResponseData<{ versions: string[] }>(response))
-					.versions.map((v: string) => v.toLowerCase());
+				const versions = (await this.getResponseData<{ versions: string[] }>(response)).versions.map((v: string) =>
+					v.toLowerCase(),
+				) as string[];
 
 				return versions.includes(version);
 			} else {

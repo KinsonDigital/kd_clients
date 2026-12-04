@@ -1,12 +1,12 @@
-import { Guard } from "@core/Guard.ts";
-import { LabelClient } from "@gh-clients/LabelClient.ts";
-import { Utils } from "@core/Utils.ts";
-import { GitHubHttpStatusCodes, IssueOrPRState, MergeState } from "@core/Enums.ts";
-import { GitHubClient } from "@gh-clients/GitHubClient.ts";
-import { AuthError } from "@gh-errors/AuthError.ts";
-import { PullRequestError } from "@gh-errors/PullRequestError.ts";
-import type { PullRequestModel } from "@gh-rest-models/PullRequestModel.ts";
-import type { IssueOrPRRequestData } from "@core/IssueOrPRRequestData.ts";
+import { Guard } from "../core/Guard.ts";
+import { LabelClient } from "./LabelClient.ts";
+import { Utils } from "../core/Utils.ts";
+import { GitHubHttpStatusCodes, IssueOrPRState, MergeState } from "../core/Enums.ts";
+import { GitHubClient } from "./GitHubClient.ts";
+import { AuthError } from "./Errors/AuthError.ts";
+import { PullRequestError } from "./Errors/PullRequestError.ts";
+import type { PullRequestModel } from "../core/Models/PullRequestModel.ts";
+import type { IssueOrPRRequestData } from "../core/IssueOrPRRequestData.ts";
 
 /**
  * Provides a client for interacting with pull requests.
@@ -162,7 +162,7 @@ export class PullRequestClient extends GitHubClient {
 			}
 		}
 
-		return <PullRequestModel> await this.getResponseData(response);
+		return (await this.getResponseData(response)) as PullRequestModel;
 	}
 
 	/**
@@ -439,7 +439,7 @@ export class PullRequestClient extends GitHubClient {
 			throw new PullRequestError(errorMsg);
 		}
 
-		const newPullRequest = await response.json() as PullRequestModel;
+		const newPullRequest = (await response.json()) as PullRequestModel;
 
 		return newPullRequest;
 	}
@@ -453,10 +453,7 @@ export class PullRequestClient extends GitHubClient {
 	 * 1. The {@link AuthError} when the request is unauthorized.
 	 * 2. The {@link PullRequestError} when something goes wrong with getting all of the pull requests.
 	 */
-	private async openOrClosedExists(
-		prNumber: number,
-		state: IssueOrPRState,
-	): Promise<boolean> {
+	private async openOrClosedExists(prNumber: number, state: IssueOrPRState): Promise<boolean> {
 		Guard.isLessThanOne(prNumber, "openOrClosedPullRequestExists", "prNumber");
 
 		const issues = await this.getAllDataUntil<PullRequestModel>(
@@ -510,21 +507,22 @@ export class PullRequestClient extends GitHubClient {
 		// REST API Docs: https://docs.github.com/en/rest/issues/issues?apiVersion=2022-11-28#list-repository-issues
 
 		const labelList = Utils.isNothing(labels)
-			? labels?.filter((l) => Utils.isNothing(l)).map((l) => l.trim()).join(",") ?? ""
+			? (labels
+					?.filter((l) => Utils.isNothing(l))
+					.map((l) => l.trim())
+					.join(",") ?? "")
 			: "";
 
 		const milestoneNumberQueryParam = Utils.isNothing(milestoneNumber) ? "" : `&milestone=${milestoneNumber}`;
 		const labelListQueryParam = labelList.length > 0 ? `&labels=${labelList}` : "";
 
-		const queryParams =
-			`?page=${page}&per_page=${qtyPerPage}&state=${state}${labelListQueryParam}${milestoneNumberQueryParam}`;
+		const queryParams = `?page=${page}&per_page=${qtyPerPage}&state=${state}${labelListQueryParam}${milestoneNumberQueryParam}`;
 		const url = `${this.baseUrl}/repos/${this.ownerName}/${this.repoName}/issues${queryParams}`;
 
 		const response: Response = await this.requestGET(url);
 
 		// Get all of the pull requests that are with any merge state
-		const allPullRequests = (<PullRequestModel[]> await this.getResponseData(response))
-			.filter((pr) => Utils.isPr(pr));
+		const allPullRequests = ((await this.getResponseData(response)) as PullRequestModel[]).filter((pr) => Utils.isPr(pr));
 
 		const filteredResults = allPullRequests.filter((pr) => {
 			switch (mergeState) {

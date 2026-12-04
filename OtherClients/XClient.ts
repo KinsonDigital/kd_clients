@@ -1,8 +1,8 @@
-import { Guard } from "@core/Guard.ts";
-import { oauth1a } from "@oauth1";
-import { WebApiClient } from "@core/WebApiClient.ts";
-import { XError } from "@other-errors/XError.ts";
-import type { XAuthValues } from "@other-clients/XAuthValues.ts";
+import { Guard } from "../core/Guard.ts";
+import { oauth1a } from "@nexterias/twitter-api-fetch";
+import { WebApiClient } from "../core/WebApiClient.ts";
+import { XError } from "./Errors/XError.ts";
+import type { XAuthValues } from "./XAuthValues.ts";
 
 /**
  * Provides twitter functionality.

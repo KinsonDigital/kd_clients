@@ -1,15 +1,15 @@
-import { Guard } from "@core/Guard.ts";
-import { Utils } from "@core/Utils.ts";
-import { GitHubHttpStatusCodes, IssueOrPRState, MergeState } from "@core/Enums.ts";
-import { GitHubClient } from "@gh-clients/GitHubClient.ts";
-import { IssueClient } from "@gh-clients/IssueClient.ts";
-import { PullRequestClient } from "@gh-clients/PullRequestClient.ts";
-import { AuthError } from "@gh-errors/AuthError.ts";
-import { MilestoneError } from "@gh-errors/MilestoneError.ts";
-import type { IssueModel } from "@gh-rest-models/IssueModel.ts";
-import type { MilestoneModel } from "@gh-rest-models/MilestoneModel.ts";
-import type { PullRequestModel } from "@gh-rest-models/PullRequestModel.ts";
-import type { IssueOrPR } from "@core/Types.ts";
+import { Guard } from "../core/Guard.ts";
+import { Utils } from "../core/Utils.ts";
+import { GitHubHttpStatusCodes, IssueOrPRState, MergeState } from "../core/Enums.ts";
+import { GitHubClient } from "./GitHubClient.ts";
+import { IssueClient } from "./IssueClient.ts";
+import { PullRequestClient } from "./PullRequestClient.ts";
+import { AuthError } from "./Errors/AuthError.ts";
+import { MilestoneError } from "./Errors/MilestoneError.ts";
+import type { IssueModel } from "../core/Models/IssueModel.ts";
+import type { MilestoneModel } from "../core/Models/MilestoneModel.ts";
+import type { PullRequestModel } from "../core/Models/PullRequestModel.ts";
+import type { IssueOrPR } from "../core/Types.ts";
 
 /**
  * Provides a client for interacting with milestones.
@@ -76,14 +76,11 @@ export class MilestoneClient extends GitHubClient {
 	 * @returns The issues in the milestone.
 	 * @remarks Does not require authentication.
 	 */
-	public async getIssuesAndPullRequests(
-		milestoneName: string,
-		labels?: string[],
-	): Promise<IssueOrPR[]> {
+	public async getIssuesAndPullRequests(milestoneName: string, labels?: string[]): Promise<IssueOrPR[]> {
 		const funcName = "getIssuesAndPullRequests";
 		Guard.isNothing(milestoneName, funcName, "milestoneName");
 
-		const issuesAndPullRequests: (IssueOrPR)[] = [];
+		const issuesAndPullRequests: IssueOrPR[] = [];
 
 		const issuesPromise = this.getIssues(milestoneName, labels);
 		const pullRequestsPromise = this.getPullRequests(milestoneName, labels);
@@ -115,13 +112,7 @@ export class MilestoneClient extends GitHubClient {
 		const collectedIssues: IssueModel[] = [];
 
 		while (true) {
-			const issues = await this.issueClient.getIssues(
-				page,
-				qtyPerPage,
-				IssueOrPRState.any,
-				labels,
-				milestone.number,
-			);
+			const issues = await this.issueClient.getIssues(page, qtyPerPage, IssueOrPRState.any, labels, milestone.number);
 
 			if (issues.length === 0) {
 				return collectedIssues;
@@ -142,10 +133,7 @@ export class MilestoneClient extends GitHubClient {
 	 * @remarks Does not require authentication.
 	 * @throws An {@link AuthError} or {@link MilestoneError}.
 	 */
-	public async getPullRequests(
-		milestoneName: string,
-		labels?: string[],
-	): Promise<PullRequestModel[]> {
+	public async getPullRequests(milestoneName: string, labels?: string[]): Promise<PullRequestModel[]> {
 		const funcName = "getPullRequests";
 		Guard.isNothing(milestoneName, funcName, "milestoneName");
 
@@ -237,7 +225,7 @@ export class MilestoneClient extends GitHubClient {
 			throw new MilestoneError(errorMsg);
 		}
 
-		return [<MilestoneModel[]> await this.getResponseData(response), response];
+		return [(await this.getResponseData(response)) as MilestoneModel[], response];
 	}
 
 	/**

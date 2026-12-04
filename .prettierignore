@@ -1,0 +1,11 @@
+dist
+node_modules
+pnpm-lock.yaml
+**/*.md
+**/*.json
+**/*.code-snippets
+**/*.yml
+**/*.yaml
+ReleaseNotes
+Images
+.github/cicd/playground.ts

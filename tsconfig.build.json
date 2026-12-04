@@ -1,0 +1,23 @@
+{
+    "extends": "./tsconfig.json",
+    "compilerOptions": {
+        "noEmit": false,
+        "declaration": true,
+        "outDir": "dist",
+        "rootDir": "."
+    },
+    "include": [
+        "mod.ts",
+        "core/**/*",
+        "GitHubClients/**/*",
+        "PackageClients/**/*",
+        "OtherClients/**/*"
+    ],
+    "exclude": [
+        "dev-tools",
+        "tests",
+        ".github",
+        "dist",
+        "node_modules"
+    ]
+}

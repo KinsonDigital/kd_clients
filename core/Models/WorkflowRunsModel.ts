@@ -1,4 +1,4 @@
-import type { WorkflowRunModel } from "@gh-rest-models/WorkflowRunModel.ts";
+import type { WorkflowRunModel } from "./WorkflowRunModel.ts";
 
 /**
  * Represents a list of workflow runs.

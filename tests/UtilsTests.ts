@@ -1,8 +1,9 @@
-import { assertEquals } from "@std/assert";
-import { Utils } from "@core/Utils.ts";
+import { test } from "node:test";
+import assert from "assert/strict";
+import { Utils } from "../core/Utils.ts";
 import type { TestDataArgs } from "./TestTypes.ts";
 
-Deno.test("clamp |> when-num-is-larger-than-max |> returns-max-value", () => {
+test("clamp |> when-num-is-larger-than-max |> returns-max-value", () => {
 	// Arrange
 	const expected = 5;
 	const testNumber = 10;
@@ -11,10 +12,10 @@ Deno.test("clamp |> when-num-is-larger-than-max |> returns-max-value", () => {
 	const actual = Utils.clamp(testNumber, 0, 5);
 
 	// Assert
-	assertEquals(actual, expected);
+	assert.deepStrictEqual(actual, expected);
 });
 
-Deno.test("clamp |> when-num-is-smaller-than-max |> returns-min-value", () => {
+test("clamp |> when-num-is-smaller-than-max |> returns-min-value", () => {
 	// Arrange
 	const expected = 100;
 	const testNumber = 90;
@@ -23,10 +24,10 @@ Deno.test("clamp |> when-num-is-smaller-than-max |> returns-min-value", () => {
 	const actual = Utils.clamp(testNumber, 100, 200);
 
 	// Assert
-	assertEquals(actual, expected);
+	assert.deepStrictEqual(actual, expected);
 });
 
-Deno.test("invalidReleaseType |> with-invalid-type |> returns-true", () => {
+test("invalidReleaseType |> with-invalid-type |> returns-true", () => {
 	// Arrange
 	const invalidValue = "is_invalid";
 
@@ -34,10 +35,10 @@ Deno.test("invalidReleaseType |> with-invalid-type |> returns-true", () => {
 	const actual = Utils.invalidReleaseType(invalidValue);
 
 	// Assert
-	assertEquals(actual, true);
+	assert.deepStrictEqual(actual, true);
 });
 
-Deno.test("invalidReleaseType |> with-valid-preview-type |> returns-false", () => {
+test("invalidReleaseType |> with-valid-preview-type |> returns-false", () => {
 	// Arrange
 	const validValue = "preview";
 
@@ -45,10 +46,10 @@ Deno.test("invalidReleaseType |> with-valid-preview-type |> returns-false", () =
 	const actual = Utils.invalidReleaseType(validValue);
 
 	// Assert
-	assertEquals(actual, false);
+	assert.deepStrictEqual(actual, false);
 });
 
-Deno.test("invalidReleaseType |> with-valid-prod-type |> returns-false", () => {
+test("invalidReleaseType |> with-valid-prod-type |> returns-false", () => {
 	// Arrange
 	const validValue = "production";
 
@@ -56,10 +57,10 @@ Deno.test("invalidReleaseType |> with-valid-prod-type |> returns-false", () => {
 	const actual = Utils.invalidReleaseType(validValue);
 
 	// Assert
-	assertEquals(actual, false);
+	assert.deepStrictEqual(actual, false);
 });
 
-Deno.test("isPreviewRelease  |> > with-valid-type  |> > returns-true", () => {
+test("isPreviewRelease  |> > with-valid-type  |> > returns-true", () => {
 	// Arrange
 	const invalidValue = "preview";
 
@@ -67,10 +68,10 @@ Deno.test("isPreviewRelease  |> > with-valid-type  |> > returns-true", () => {
 	const actual = Utils.isPreviewRelease(invalidValue);
 
 	// Assert
-	assertEquals(actual, true);
+	assert.deepStrictEqual(actual, true);
 });
 
-Deno.test("isPreviewRelease  |> with-invalid-type  |> returns-false", () => {
+test("isPreviewRelease  |> with-invalid-type  |> returns-false", () => {
 	// Arrange
 	const invalidValue = "invalid";
 
@@ -78,10 +79,10 @@ Deno.test("isPreviewRelease  |> with-invalid-type  |> returns-false", () => {
 	const actual = Utils.isPreviewRelease(invalidValue);
 
 	// Assert
-	assertEquals(actual, false);
+	assert.deepStrictEqual(actual, false);
 });
 
-Deno.test("isProductionRelease  |> > with-valid-type |> returns-true", () => {
+test("isProductionRelease  |> > with-valid-type |> returns-true", () => {
 	// Arrange
 	const validValue = "production";
 
@@ -89,10 +90,10 @@ Deno.test("isProductionRelease  |> > with-valid-type |> returns-true", () => {
 	const actual = Utils.isProductionRelease(validValue);
 
 	// Assert
-	assertEquals(actual, true);
+	assert.deepStrictEqual(actual, true);
 });
 
-Deno.test("isProductionRelease |> with-invalid-type |> returns-false", () => {
+test("isProductionRelease |> with-invalid-type |> returns-false", () => {
 	// Arrange
 	const invalidValue = "invalid";
 
@@ -100,10 +101,10 @@ Deno.test("isProductionRelease |> with-invalid-type |> returns-false", () => {
 	const actual = Utils.isProductionRelease(invalidValue);
 
 	// Assert
-	assertEquals(actual, false);
+	assert.deepStrictEqual(actual, false);
 });
 
-Deno.test("isFilePath |> when-invoked |> returns-correct-result", () => {
+test("isFilePath |> when-invoked |> returns-correct-result", () => {
 	// Test Data Args
 	const testData: TestDataArgs<[string], boolean>[] = [
 		[["C:/dirA/dirB/fileA"], false],
@@ -120,11 +121,11 @@ Deno.test("isFilePath |> when-invoked |> returns-correct-result", () => {
 		const actual = Utils.isFilePath(path);
 
 		// Assert
-		assertEquals(actual, expected);
+		assert.deepStrictEqual(actual, expected);
 	}
 });
 
-Deno.test("isNotFilePath |> when-invoked |> returns-correct-result", () => {
+test("isNotFilePath |> when-invoked |> returns-correct-result", () => {
 	// Test Data Args
 	const testData: TestDataArgs<[string], boolean>[] = [
 		[["C:/dirA/dirB/fileA"], true],
@@ -141,11 +142,11 @@ Deno.test("isNotFilePath |> when-invoked |> returns-correct-result", () => {
 		const actual = Utils.isNotFilePath(path);
 
 		// Assert
-		assertEquals(actual, expected);
+		assert.deepStrictEqual(actual, expected);
 	}
 });
 
-Deno.test("isDirPath |> when-invoked |> returns-correct-result", () => {
+test("isDirPath |> when-invoked |> returns-correct-result", () => {
 	// Test Data Args
 	const testData: TestDataArgs<[string], boolean>[] = [
 		[["C:/dirA/dirB/fileA.txt"], false],
@@ -161,11 +162,11 @@ Deno.test("isDirPath |> when-invoked |> returns-correct-result", () => {
 		const actual = Utils.isDirPath(path);
 
 		// Assert
-		assertEquals(actual, expected);
+		assert.deepStrictEqual(actual, expected);
 	}
 });
 
-Deno.test("isNotDirPath |> when-invoked |> returns-correct-result", () => {
+test("isNotDirPath |> when-invoked |> returns-correct-result", () => {
 	// Test Data Args
 	const testData: TestDataArgs<[string], boolean>[] = [
 		[["C:/dirA/dirB/fileA.txt"], true],
@@ -181,6 +182,6 @@ Deno.test("isNotDirPath |> when-invoked |> returns-correct-result", () => {
 		const actual = Utils.isNotDirPath(path);
 
 		// Assert
-		assertEquals(actual, expected);
+		assert.deepStrictEqual(actual, expected);
 	}
 });

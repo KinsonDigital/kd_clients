@@ -1,14 +1,14 @@
-import { GitHubHttpStatusCodes, OrgMemberRole } from "@core/Enums.ts";
-import { GitHubClient } from "@gh-clients/GitHubClient.ts";
-import { Guard } from "@core/Guard.ts";
-import { Utils } from "@core/Utils.ts";
-import { AuthError } from "@gh-errors/AuthError.ts";
-import { OrganizationError } from "@gh-errors/OrganizationError.ts";
-import type { GitHubVarModel } from "@gh-rest-models/GitHubVarModel.ts";
-import type { GitHubVariablesModel } from "@gh-rest-models/GitHubVariablesModel.ts";
-import type { UserModel } from "@gh-rest-models/UserModel.ts";
-import type { VariableOptions } from "@gh-clients/VariableOptions.ts";
-import type { TransformType } from "@core/Types.ts";
+import { GitHubHttpStatusCodes, OrgMemberRole } from "../core/Enums.ts";
+import { GitHubClient } from "./GitHubClient.ts";
+import { Guard } from "../core/Guard.ts";
+import { Utils } from "../core/Utils.ts";
+import { AuthError } from "./Errors/AuthError.ts";
+import { OrganizationError } from "./Errors/OrganizationError.ts";
+import type { GitHubVarModel } from "../core/Models/GitHubVarModel.ts";
+import type { GitHubVariablesModel } from "../core/Models/GitHubVariablesModel.ts";
+import type { UserModel } from "../core/Models/UserModel.ts";
+import type { VariableOptions } from "./VariableOptions.ts";
+import type { TransformType } from "../core/Types.ts";
 
 /**
  * Represents the type of member visibility in a GitHub organization.
@@ -60,14 +60,7 @@ export class OrgClient extends GitHubClient {
 	 * @remarks Requires authentication.
 	 * @throws An {@link AuthError} or {@link OrganizationError}.
 	 */
-	public async getPrivateMembers(
-		page = 1,
-		qtyPerPage = 100,
-		role: OrgMemberRole = OrgMemberRole.all,
-	): Promise<UserModel[]> {
-		page = page < 1 ? 1 : page;
-		qtyPerPage = Utils.clamp(qtyPerPage, 1, 100);
-
+	public async getPrivateMembers(_page = 1, _qtyPerPage = 100, role: OrgMemberRole = OrgMemberRole.all): Promise<UserModel[]> {
 		return await this.getAllData<UserModel>(async (page: number, qtyPerPage?: number) => {
 			return await this.getAll("private", page, qtyPerPage, role);
 		});
@@ -83,14 +76,7 @@ export class OrgClient extends GitHubClient {
 	 * @remarks Does not require authentication.
 	 * @throws An {@link AuthError} or {@link OrganizationError}.
 	 */
-	public async getPublicMembers(
-		page = 1,
-		qtyPerPage = 100,
-		role: OrgMemberRole = OrgMemberRole.all,
-	): Promise<UserModel[]> {
-		page = page < 1 ? 1 : page;
-		qtyPerPage = Utils.clamp(qtyPerPage, 1, 100);
-
+	public async getPublicMembers(_page = 1, _qtyPerPage = 100, role: OrgMemberRole = OrgMemberRole.all): Promise<UserModel[]> {
 		return await this.getAllData<UserModel>(async (page: number, qtyPerPage?: number) => {
 			return await this.getAll("public", page, qtyPerPage, role);
 		});

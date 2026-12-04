@@ -34,7 +34,7 @@
         }
     ],
     "githubTokenEnvVarName": "CICD_TOKEN",
-    "versionFilePath": "./deno.json",
+    "versionFilePath": "./package.json",
     "trimFromStartOfVersion": ["v"],
     "releaseNotesFilePrefix": "Release-Notes-",
     "versionJSONKeyPath": "version"

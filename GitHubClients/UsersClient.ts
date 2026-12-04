@@ -1,9 +1,9 @@
-import { Guard } from "@core/Guard.ts";
-import { GitHubHttpStatusCodes } from "@core/Enums.ts";
-import { GitHubClient } from "@gh-clients/GitHubClient.ts";
-import { AuthError } from "@gh-errors/AuthError.ts";
-import { UsersError } from "@gh-errors/UsersError.ts";
-import type { UserModel } from "@gh-rest-models/UserModel.ts";
+import { Guard } from "../core/Guard.ts";
+import { GitHubHttpStatusCodes } from "../core/Enums.ts";
+import { GitHubClient } from "./GitHubClient.ts";
+import { AuthError } from "./Errors/AuthError.ts";
+import { UsersError } from "./Errors/UsersError.ts";
+import type { UserModel } from "../core/Models/UserModel.ts";
 
 /**
  * Provides a client for interacting with users.
@@ -53,7 +53,7 @@ export class UsersClient extends GitHubClient {
 			}
 		}
 
-		return <UserModel> await this.getResponseData(response);
+		return (await this.getResponseData(response)) as UserModel;
 	}
 
 	/**

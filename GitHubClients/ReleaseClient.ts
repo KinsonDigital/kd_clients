@@ -1,13 +1,13 @@
-import { ensureDirSync, existsSync } from "@std/fs";
-import { basename } from "@std/path";
-import { GitHubHttpStatusCodes } from "@core/Enums.ts";
-import { Guard } from "@core/Guard.ts";
-import { Utils } from "@core/Utils.ts";
-import { GitHubClient } from "@gh-clients/GitHubClient.ts";
-import { AuthError } from "@gh-errors/AuthError.ts";
-import { ReleaseError } from "@gh-errors/ReleaseError.ts";
-import type { AssetModel } from "@gh-rest-models/AssetModel.ts";
-import type { ReleaseModel } from "@gh-rest-models/ReleaseModel.ts";
+import { existsSync, mkdirSync, readFileSync, rmSync, statSync, writeFileSync } from "fs";
+import { basename } from "path/posix";
+import { GitHubHttpStatusCodes } from "../core/Enums.ts";
+import { Guard } from "../core/Guard.ts";
+import { Utils } from "../core/Utils.ts";
+import { GitHubClient } from "./GitHubClient.ts";
+import { AuthError } from "./Errors/AuthError.ts";
+import { ReleaseError } from "./Errors/ReleaseError.ts";
+import type { AssetModel } from "../core/Models/AssetModel.ts";
+import type { ReleaseModel } from "../core/Models/ReleaseModel.ts";
 
 /**
  * Provides a client for interacting with GitHub releases.
@@ -92,7 +92,7 @@ export class ReleaseClient extends GitHubClient {
 			throw new Error(errorMsg);
 		}
 
-		return await response.json() as ReleaseModel;
+		return (await response.json()) as ReleaseModel;
 	}
 
 	/**
@@ -115,7 +115,7 @@ export class ReleaseClient extends GitHubClient {
 			throw new Error(errorMsg);
 		}
 
-		return await response.json() as ReleaseModel;
+		return (await response.json()) as ReleaseModel;
 	}
 
 	/**
@@ -138,7 +138,7 @@ export class ReleaseClient extends GitHubClient {
 			throw new Error(errorMsg);
 		}
 
-		return await response.json() as ReleaseModel;
+		return (await response.json()) as ReleaseModel;
 	}
 
 	/**
@@ -264,9 +264,11 @@ export class ReleaseClient extends GitHubClient {
 			? await this.getReleaseById(releaseIdOrTag)
 			: await this.getReleaseByTag(releaseIdOrTag);
 
-		return release.assets.find((asset) => {
-			return Utils.isNumber(assetIdOrName) ? asset.id === assetIdOrName : asset.name === assetIdOrName;
-		}) !== undefined;
+		return (
+			release.assets.find((asset) => {
+				return Utils.isNumber(assetIdOrName) ? asset.id === assetIdOrName : asset.name === assetIdOrName;
+			}) !== undefined
+		);
 	}
 
 	/**
@@ -368,13 +370,15 @@ export class ReleaseClient extends GitHubClient {
 		const errors = uploadResults.filter((result: void | ReleaseError) => result instanceof ReleaseError) as ReleaseError[];
 
 		if (errors.length > 0) {
-			const errorTitle = errors.length > 1
-				? `The following errors occurred uploading the assets:`
-				: "There was an error uploading the asset:";
+			const errorTitle =
+				errors.length > 1
+					? `The following errors occurred uploading the assets:`
+					: "There was an error uploading the asset:";
 
-			const errorList = errors.length > 1
-				? errors.map((error: ReleaseError) => `\n\t${error.message}`).join("")
-				: `\n\t${errors[0].message}`;
+			const errorList =
+				errors.length > 1
+					? errors.map((error: ReleaseError) => `\n\t${error.message}`).join("")
+					: `\n\t${errors[0].message}`;
 
 			throw new ReleaseError(`${errorTitle}${errorList}`);
 		}
@@ -434,13 +438,15 @@ export class ReleaseClient extends GitHubClient {
 		const errors = uploadResults.filter((result: void | ReleaseError) => result instanceof ReleaseError) as ReleaseError[];
 
 		if (errors.length > 0) {
-			const errorTitle = errors.length > 1
-				? `The following errors occurred uploading the assets:`
-				: "There was an error uploading the asset:";
+			const errorTitle =
+				errors.length > 1
+					? `The following errors occurred uploading the assets:`
+					: "There was an error uploading the asset:";
 
-			const errorList = errors.length > 1
-				? errors.map((error: ReleaseError) => `\n\t${error.message}`).join("")
-				: `\n\t${errors[0].message}`;
+			const errorList =
+				errors.length > 1
+					? errors.map((error: ReleaseError) => `\n\t${error.message}`).join("")
+					: `\n\t${errors[0].message}`;
 
 			throw new ReleaseError(`${errorTitle}${errorList}`);
 		}
@@ -539,9 +545,9 @@ export class ReleaseClient extends GitHubClient {
 
 		const downloadFilePath = `${dirPath}/${fileName}`;
 
-		if (existsSync(downloadFilePath, { isFile: true })) {
+		if (existsSync(downloadFilePath) && statSync(downloadFilePath).isFile()) {
 			if (overwrite === true) {
-				Deno.removeSync(downloadFilePath);
+				rmSync(downloadFilePath);
 			} else {
 				throw new ReleaseError(
 					`The file '${downloadFilePath}' already exists.\nUse 'overwrite = true' to overwrite the file.`,
@@ -571,13 +577,13 @@ export class ReleaseClient extends GitHubClient {
 			throw new ReleaseError(errorMsg);
 		}
 
-		ensureDirSync(dirPath);
+		mkdirSync(dirPath, { recursive: true });
 
 		const data = await response.blob();
 		const arrayBuffer = await data.arrayBuffer();
 		const arrayData = new Uint8Array(arrayBuffer);
 
-		Deno.writeFileSync(downloadFilePath, arrayData);
+		writeFileSync(downloadFilePath, arrayData);
 
 		if (!Utils.isNothing(onProgress)) {
 			onProgress(assetId, downloadFilePath);
@@ -745,11 +751,8 @@ export class ReleaseClient extends GitHubClient {
 	 * @returns An asynchronous promise of the operation.
 	 * @throws An {@link AuthError} or {@link ReleaseError}.
 	 */
-	private async uploadAssetInternal(
-		filePath: string,
-		releaseId: number,
-	): Promise<void> {
-		const file = Deno.readFileSync(filePath);
+	private async uploadAssetInternal(filePath: string, releaseId: number): Promise<void> {
+		const file = readFileSync(filePath);
 		const fileName = basename(filePath);
 
 		const baseUrl = "https://uploads.github.com";
@@ -805,6 +808,6 @@ export class ReleaseClient extends GitHubClient {
 			throw new ReleaseError(errorMsg);
 		}
 
-		return [<ReleaseModel[]> await this.getResponseData(response), response];
+		return [(await this.getResponseData(response)) as ReleaseModel[], response];
 	}
 }

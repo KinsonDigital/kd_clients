@@ -1,6 +1,6 @@
-import { ReleaseClient } from "@kd/clients";
-import getEnvVar from "@cicd/core/GetEnvVar.ts";
-import { validateOrgExists, validateRepoExists } from "@cicd/core/Validators.ts";
+import { ReleaseClient } from "../../../GitHubClients/ReleaseClient.ts";
+import getEnvVar from "../core/GetEnvVar.ts";
+import { validateOrgExists, validateRepoExists } from "../core/Validators.ts";
 
 const scriptFileName = new URL(import.meta.url).pathname.split("/").pop();
 
@@ -18,5 +18,5 @@ const releaseClient = new ReleaseClient(ownerName, repoName, token);
 if (await releaseClient.releaseExists(tagName)) {
 	const errorMsg = `A GitHub release for tag '${tagName}' already exists.`;
 	console.error(errorMsg);
-	Deno.exit(1);
+	process.exit(1);
 }

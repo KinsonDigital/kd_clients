@@ -1,4 +1,4 @@
-import type { RepoModel } from "@gh-rest-models/RepoModel.ts";
+import type { RepoModel } from "./RepoModel.ts";
 
 /**
  * Holds information about a pull requests head or base branches.

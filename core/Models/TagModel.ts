@@ -1,4 +1,4 @@
-import type { CommitModel } from "@gh-rest-models/CommitModel.ts";
+import type { CommitModel } from "./CommitModel.ts";
 
 /**
  * Represents a GIT tag.

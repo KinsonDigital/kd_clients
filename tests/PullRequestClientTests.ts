@@ -1,61 +1,53 @@
-import { assertEquals, assertRejects } from "@std/assert";
-import { assertSpyCalls, stub } from "@std/testing/mock";
-import { PullRequestClient } from "@gh-clients/PullRequestClient.ts";
+import { test } from "node:test";
+import assert from "assert/strict";
+import { PullRequestClient } from "../GitHubClients/PullRequestClient.ts";
 
-Deno.test("requestReviewers |> with-pr-number-less-than-one |> throws-error", async () => {
+test("requestReviewers |> with-pr-number-less-than-one |> throws-error", async () => {
 	// Arrange
 	const sut = new PullRequestClient("test-owner", "test-repo", "test-token");
 
 	// Act & Assert
-	await assertRejects(async () => await sut.requestReviewers(0, "test-reviewers"));
+	await assert.rejects(async () => await sut.requestReviewers(0, "test-reviewers"));
 });
 
-Deno.test("requestReviewers |> with-undefined-reviewers |> throws-error", async () => {
+test("requestReviewers |> with-undefined-reviewers |> throws-error", async () => {
 	// Arrange
 	const sut = new PullRequestClient("test-owner", "test-repo", "test-token");
 
 	const reviewers: string = undefined!;
 
 	// Act & Assert
-	await assertRejects(async () => await sut.requestReviewers(123, reviewers));
+	await assert.rejects(async () => await sut.requestReviewers(123, reviewers));
 });
 
-Deno.test("requestReviewers |> when-using-single-reviewer-name |> adds-reviewer-to-pr", async () => {
+test("requestReviewers |> when-using-single-reviewer-name |> adds-reviewer-to-pr", async (t) => {
 	// Arrange
 	const sut = new PullRequestClient("test-owner", "test-repo", "test-token");
 
-	const spy_requestPOST = stub(
-		sut,
-		"requestPOST",
-		(_url, _body) => {
-			assertEquals(_url, "https://api.github.com/repos/test-owner/test-repo/pulls/123/requested_reviewers");
-			assertEquals(_body, '{"reviewers":["test-reviewer"]}');
+	const spy_requestPOST = t.mock.method(sut, "requestPOST", (_url: string, _body: string) => {
+		assert.deepStrictEqual(_url, "https://api.github.com/repos/test-owner/test-repo/pulls/123/requested_reviewers");
+		assert.deepStrictEqual(_body, '{"reviewers":["test-reviewer"]}');
 
-			return Promise.resolve(new Response(null, { status: 201 }));
-		},
-	);
+		return Promise.resolve(new Response(null, { status: 201 }));
+	});
 
 	// Act
 	await sut.requestReviewers(123, "test-reviewer");
 
 	// Assert
-	assertSpyCalls(spy_requestPOST, 1);
+	assert.strictEqual(spy_requestPOST.mock.callCount(), 1);
 });
 
-Deno.test("requestReviewers |> when-using-multiple-reviewer-names |> adds-all-reviewers-to-pr", async () => {
+test("requestReviewers |> when-using-multiple-reviewer-names |> adds-all-reviewers-to-pr", async (t) => {
 	// Arrange
 	const sut = new PullRequestClient("test-owner", "test-repo", "test-token");
 
-	const spy_requestPOST = stub(
-		sut,
-		"requestPOST",
-		(_url, _body) => {
-			assertEquals(_url, "https://api.github.com/repos/test-owner/test-repo/pulls/456/requested_reviewers");
-			assertEquals(_body, '{"reviewers":["test-reviewer-1","test-reviewer-2"]}');
+	const spy_requestPOST = t.mock.method(sut, "requestPOST", (_url: string, _body: string) => {
+		assert.deepStrictEqual(_url, "https://api.github.com/repos/test-owner/test-repo/pulls/456/requested_reviewers");
+		assert.deepStrictEqual(_body, '{"reviewers":["test-reviewer-1","test-reviewer-2"]}');
 
-			return Promise.resolve(new Response(null, { status: 201 }));
-		},
-	);
+		return Promise.resolve(new Response(null, { status: 201 }));
+	});
 
 	const reviewers: string[] = ["test-reviewer-1", "test-reviewer-2"];
 
@@ -63,5 +55,5 @@ Deno.test("requestReviewers |> when-using-multiple-reviewer-names |> adds-all-re
 	await sut.requestReviewers(456, reviewers);
 
 	// Assert
-	assertSpyCalls(spy_requestPOST, 1);
+	assert.strictEqual(spy_requestPOST.mock.callCount(), 1);
 });

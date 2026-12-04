@@ -1,16 +1,16 @@
-import { createOrgProjectsQuery } from "@core/GraphQl/Queries/GetOrgProjectsQueries.ts";
-import { GraphQlClient } from "@gh-clients/GraphQlClient.ts";
-import { Guard } from "@core/Guard.ts";
-import { Utils } from "@core/Utils.ts";
-import { createLinkItemToProjectMutation } from "@core/GraphQl/Mutations/AddToProjectMutation.ts";
-import { createGetIssueProjectsQuery } from "@core/GraphQl/Queries/GetIssueProjectsQuery.ts";
-import { createGetPullRequestProjectsQuery } from "@core/GraphQl/Queries/GetPullRequestProjectsQuery.ts";
-import { ProjectError } from "@gh-errors/ProjectError.ts";
-import { IssueClient } from "@gh-clients/IssueClient.ts";
-import { PullRequestClient } from "@gh-clients/PullRequestClient.ts";
-import type { ProjectModel } from "@gh-rest-models/ProjectModel.ts";
-import type { IssueModel } from "@gh-rest-models/IssueModel.ts";
-import type { PullRequestModel } from "@gh-rest-models/PullRequestModel.ts";
+import { createOrgProjectsQuery } from "../core/GraphQl/Queries/GetOrgProjectsQueries.ts";
+import { GraphQlClient } from "./GraphQlClient.ts";
+import { Guard } from "../core/Guard.ts";
+import { Utils } from "../core/Utils.ts";
+import { createLinkItemToProjectMutation } from "../core/GraphQl/Mutations/AddToProjectMutation.ts";
+import { createGetIssueProjectsQuery } from "../core/GraphQl/Queries/GetIssueProjectsQuery.ts";
+import { createGetPullRequestProjectsQuery } from "../core/GraphQl/Queries/GetPullRequestProjectsQuery.ts";
+import { ProjectError } from "./Errors/ProjectError.ts";
+import { IssueClient } from "./IssueClient.ts";
+import { PullRequestClient } from "./PullRequestClient.ts";
+import type { ProjectModel } from "../core/Models/ProjectModel.ts";
+import type { IssueModel } from "../core/Models/IssueModel.ts";
+import type { PullRequestModel } from "../core/Models/PullRequestModel.ts";
 
 /**
  * Gets or saves data related to GitHub organization V2 projects.
@@ -51,9 +51,6 @@ export class ProjectClient extends GraphQlClient {
 		if (!this.isInitialized) {
 			return;
 		}
-
-		this.issueClient.ownerName;
-		this.prClient.ownerName;
 	}
 
 	/**
@@ -89,7 +86,7 @@ export class ProjectClient extends GraphQlClient {
 			throw new ProjectError(errorMsg);
 		}
 
-		return <ProjectModel[]> responseData.data.organization.projectsV2.nodes;
+		return responseData.data.organization.projectsV2.nodes as ProjectModel[];
 	}
 
 	/**
@@ -125,9 +122,8 @@ export class ProjectClient extends GraphQlClient {
 		try {
 			issue = await this.issueClient.getIssue(issueNumber);
 		} catch (error) {
-			const errorMsg = error instanceof Error
-				? error.message
-				: "An error occurred while adding the pull request to the project.";
+			const errorMsg =
+				error instanceof Error ? error.message : "An error occurred while adding the pull request to the project.";
 
 			throw new ProjectError(errorMsg);
 		}
@@ -151,8 +147,7 @@ export class ProjectClient extends GraphQlClient {
 		const response = await this.executeQuery(query);
 
 		if (response.errors !== undefined) {
-			const mainMsg =
-				`The following errors occurred while adding the issue '${issueNumber}' to the project '${projectName}'.`;
+			const mainMsg = `The following errors occurred while adding the issue '${issueNumber}' to the project '${projectName}'.`;
 			const errorMsg = Utils.toErrorMessage(mainMsg, response);
 
 			throw new ProjectError(errorMsg);
@@ -175,9 +170,8 @@ export class ProjectClient extends GraphQlClient {
 		try {
 			pr = await this.prClient.getPullRequest(prNumber);
 		} catch (error) {
-			const errorMsg = error instanceof Error
-				? error.message
-				: "An error occurred while adding the pull request to the project.";
+			const errorMsg =
+				error instanceof Error ? error.message : "An error occurred while adding the pull request to the project.";
 
 			throw new ProjectError(errorMsg);
 		}
@@ -201,8 +195,7 @@ export class ProjectClient extends GraphQlClient {
 		const response = await this.executeQuery(query);
 
 		if (response.errors !== undefined) {
-			const mainMsg =
-				`The following errors occurred while adding the pull request '${prNumber}' to the project '${projectName}'.`;
+			const mainMsg = `The following errors occurred while adding the pull request '${prNumber}' to the project '${projectName}'.`;
 			const errorMsg = Utils.toErrorMessage(mainMsg, response);
 
 			throw new ProjectError(errorMsg);
@@ -225,14 +218,13 @@ export class ProjectClient extends GraphQlClient {
 		const responseData = await this.executeQuery(query);
 
 		if (responseData.errors !== undefined) {
-			const mainMsg =
-				`The following errors occurred while getting the organizational projects for the issue '${issueNumber}'.`;
+			const mainMsg = `The following errors occurred while getting the organizational projects for the issue '${issueNumber}'.`;
 			const errorMsg = Utils.toErrorMessage(mainMsg, responseData);
 
 			throw new ProjectError(errorMsg);
 		}
 
-		return <ProjectModel[]> responseData.data.repository.issue.projectsV2.nodes;
+		return responseData.data.repository.issue.projectsV2.nodes as ProjectModel[];
 	}
 
 	/**
@@ -251,13 +243,12 @@ export class ProjectClient extends GraphQlClient {
 		const responseData = await this.executeQuery(query);
 
 		if (responseData.errors !== undefined) {
-			const mainMsg =
-				`The following errors occurred while getting the organizational projects for the pull request '${prNumber}'.`;
+			const mainMsg = `The following errors occurred while getting the organizational projects for the pull request '${prNumber}'.`;
 			const errorMsg = Utils.toErrorMessage(mainMsg, responseData);
 
 			throw new ProjectError(errorMsg);
 		}
 
-		return <ProjectModel[]> responseData.data.repository.pullRequest.projectsV2.nodes;
+		return responseData.data.repository.pullRequest.projectsV2.nodes as ProjectModel[];
 	}
 }

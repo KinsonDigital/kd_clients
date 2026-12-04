@@ -1,10 +1,10 @@
-import { Utils } from "@core/Utils.ts";
-import { GitHubHttpStatusCodes } from "@core/Enums.ts";
-import { GitHubClient } from "@gh-clients/GitHubClient.ts";
-import { Guard } from "@core/Guard.ts";
-import { AuthError } from "@gh-errors/AuthError.ts";
-import { LabelError } from "@gh-errors/LabelError.ts";
-import type { LabelModel } from "@gh-rest-models/LabelModel.ts";
+import { Utils } from "../core/Utils.ts";
+import { GitHubHttpStatusCodes } from "../core/Enums.ts";
+import { GitHubClient } from "./GitHubClient.ts";
+import { Guard } from "../core/Guard.ts";
+import { AuthError } from "./Errors/AuthError.ts";
+import { LabelError } from "./Errors/LabelError.ts";
+import type { LabelModel } from "../core/Models/LabelModel.ts";
 
 /**
  * Provides a client for interacting with labels.

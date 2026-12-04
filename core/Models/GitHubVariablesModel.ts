@@ -1,4 +1,4 @@
-import type { GitHubVarModel } from "@gh-rest-models/GitHubVarModel.ts";
+import type { GitHubVarModel } from "./GitHubVarModel.ts";
 
 /**
  * Represents multiple variables for an organization and/or repository.

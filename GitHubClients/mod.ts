@@ -1,4 +1,3 @@
-// NOTE: Do not refactor the import paths below to use the import maps.  Leave them as relative paths.
 export { LabelClient } from "./LabelClient.ts";
 export { IssueClient } from "./IssueClient.ts";
 export { GitClient } from "./GitClient.ts";
